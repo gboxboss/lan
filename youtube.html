@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-title" content="YouTube">
+    
+    <!-- Favicon & Home Screen Icons (avicon) using the 2024 SVG -->
+    <link rel="icon" type="image/svg+xml" href="https://upload.wikimedia.org/wikipedia/commons/f/fd/YouTube_full-color_icon_%282024%29.svg">
+    <link rel="apple-touch-icon" href="https://upload.wikimedia.org/wikipedia/commons/f/fd/YouTube_full-color_icon_%282024%29.svg">
+    
+    <!-- Web App Manifest -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"YouTube","short_name":"YouTube","display":"standalone","start_url":".","background_color":"#ffffff","theme_color":"#ffffff","icons":[{"src":"https://upload.wikimedia.org/wikipedia/commons/f/fd/YouTube_full-color_icon_%282024%29.svg","sizes":"192x192","type":"image/svg+xml"},{"src":"https://upload.wikimedia.org/wikipedia/commons/f/fd/YouTube_full-color_icon_%282024%29.svg","sizes":"512x512","type":"image/svg+xml"}]}'>
+
+    <title>YouTube</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            overscroll-behavior-y: none;
+            background-color: #ffffff;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;  
+            overflow: hidden;
+        }
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;  
+            overflow: hidden;
+        }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 10px); }
+        
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        .animate-shimmer {
+            animation: shimmer 2s infinite linear;
+            background: linear-gradient(to right, #f6f7f8 4%, #edeef1 25%, #f6f7f8 36%);
+            background-size: 1000px 100%;
+        }
+    </style>
+</head>
+<body class="bg-white text-black antialiased selection:bg-gray-200">
+
+    <!-- TOP HEADER -->
+    <header class="fixed top-0 left-0 right-0 bg-white z-40 flex flex-col">
+        <div class="flex justify-between items-center px-4 py-1.5 h-12">
+            <!-- Official YouTube Logo -->
+            <div class="flex items-center cursor-pointer">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/YouTube_Logo_2017.svg" alt="YouTube Logo" class="h-5 object-contain">
+            </div>
+
+            <!-- Action Icons -->
+            <div class="flex items-center gap-3 text-gray-900">
+                <!-- Cast -->
+                <button aria-label="Cast" class="p-1">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 20h.01"/>
+                    </svg>
+                </button>
+                <!-- Earnings -->
+                <button id="earnings-btn" aria-label="Earnings" class="p-1">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7v10M10 9h4a2 2 0 010 4h-4a2 2 0 000 4h4" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </button>
+                <!-- Notifications -->
+                <button id="notification-btn" aria-label="Notifications" class="p-1 relative">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+                    </svg>
+                    <div class="absolute top-[3px] right-[4px] w-[10px] h-[10px] bg-red-600 rounded-full border-2 border-white"></div>
+                </button>
+                <!-- Search -->
+                <button id="search-btn" aria-label="Search" class="p-1">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="21" y1="21" x2="16" y2="16"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tags Bar -->
+        <div class="flex items-center gap-3 px-3 py-2 overflow-x-auto no-scrollbar border-b border-gray-200" id="tags-container">
+            <!-- Compass Icon (Acts as Fullscreen trigger) -->
+            <button id="explore-btn" title="Toggle Fullscreen" class="flex-shrink-0 bg-gray-100 p-1.5 rounded-md active:bg-gray-200 transition-colors">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT (Video Feed) -->
+    <main class="pt-[96px] pb-[70px] min-h-screen bg-white" id="video-feed">
+        <!-- Skeletons appear while fetching -->
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around items-center pt-1.5 pb-safe px-1 z-40">
+        <button class="flex flex-col items-center gap-1 p-1 w-16">
+            <svg viewBox="0 0 24 24" class="w-[22px] h-[22px]" fill="currentColor">
+                <path d="M4 21V10.08l8-6.96 8 6.96V21h-6v-6h-4v6H4z"/>
+            </svg>
+            <span class="text-[10px] font-medium text-black">Home</span>
+        </button>
+        <button class="flex flex-col items-center gap-1 p-1 w-16 text-gray-800">
+            <svg viewBox="0 0 24 24" class="w-[22px] h-[22px]" fill="currentColor">
+                <path d="M17.77 10.32c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.06 1.42.94 2.66 2.23 3.14.77.32 1.2.5 1.2.5L6 14.94c-1.84.96-2.53 3.23-1.56 5.06s3.24 2.53 5.07 1.56L18 17.06c1.29-.68 2.07-2.04 2-3.49-.06-1.42-.94-2.66-2.23-3.14zM10 14.65v-5.3L15 12l-5 2.65z"/>
+            </svg>
+            <span class="text-[10px]">Shorts</span>
+        </button>
+        <button class="flex flex-col items-center justify-center p-1 w-16 text-gray-900">
+            <svg viewBox="0 0 24 24" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1">
+                <circle cx="12" cy="12" r="10" stroke-width="1.2"></circle>
+                <path d="M12 7v10M7 12h10" stroke-width="1.2"></path>
+            </svg>
+        </button>
+        <button class="flex flex-col items-center gap-1 p-1 w-16 text-gray-800">
+            <svg viewBox="0 0 24 24" class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="2" y="6" width="20" height="14" rx="2"></rect>
+                <path d="M4 2h16"></path>
+                <path d="M7 4h10"></path>
+            </svg>
+            <span class="text-[10px] line-clamp-1 text-center">Subscriptions</span>
+        </button>
+        <button class="flex flex-col items-center gap-1 p-1 w-16">
+            <div class="w-6 h-6 rounded-full bg-purple-700 text-white flex items-center justify-center text-xs font-medium">V</div>
+            <span class="text-[10px] text-gray-800">You</span>
+        </button>
+    </nav>
+
+    <!-- UPDATED: NOTIFICATION PANEL (Slide-over from right) -->
+    <div id="notification-panel" class="fixed inset-0 bg-white z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <!-- New Header matching Screenshot -->
+        <div class="flex items-center justify-between px-2 pt-2 pb-1 bg-white flex-shrink-0">
+            <div class="flex items-center gap-1">
+                <button id="close-notif-btn" class="p-2 text-gray-900 hover:bg-gray-100 rounded-full">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M20 12H4M10 18l-6-6 6-6"/> <!-- Arrow Left -->
+                    </svg>
+                </button>
+                <h2 class="text-[20px] font-semibold tracking-tight ml-1">Notifications</h2>
+            </div>
+            <div class="flex items-center text-gray-900 pr-1">
+                <button class="p-2 hover:bg-gray-100 rounded-full">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 20h.01"/>
+                    </svg>
+                </button>
+                <button class="p-2 hover:bg-gray-100 rounded-full">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="21" y1="21" x2="16" y2="16"></line>
+                    </svg>
+                </button>
+                <button class="p-2 hover:bg-gray-100 rounded-full">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Filters (Added Earnings) -->
+        <div class="flex items-center gap-2 px-4 py-2 flex-shrink-0 border-b border-transparent">
+            <button class="bg-[#0f0f0f] text-white px-3 py-1.5 rounded-lg text-[14px] font-medium">All</button>
+            <button class="bg-[#f2f2f2] text-[#0f0f0f] px-3 py-1.5 rounded-lg text-[14px] font-medium active:bg-gray-200">Mentions</button>
+            <button class="bg-[#f2f2f2] text-[#0f0f0f] px-3 py-1.5 rounded-lg text-[14px] font-medium active:bg-gray-200">Earnings</button>
+        </div>
+
+        <!-- Notification List (Will be populated dynamically) -->
+        <div id="notif-list-container" class="flex-1 overflow-y-auto pb-safe">
+            <!-- Loading State for Notifications -->
+            <div class="px-4 py-4"><div class="h-10 w-full animate-shimmer rounded"></div></div>
+            <div class="px-4 py-4"><div class="h-10 w-full animate-shimmer rounded"></div></div>
+            <div class="px-4 py-4"><div class="h-10 w-full animate-shimmer rounded"></div></div>
+        </div>
+    </div>
+
+    <!-- NEW: EARNINGS MODAL (Bottom Sheet) -->
+    <div id="earnings-overlay" class="fixed inset-0 bg-black/50 z-[60] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <div id="earnings-modal" class="fixed bottom-0 left-0 right-0 bg-white z-[60] rounded-t-2xl transform translate-y-full transition-transform duration-300 ease-out flex flex-col pb-safe shadow-2xl max-h-[85vh]">
+        <!-- Handle -->
+        <div class="w-full flex justify-center pt-3 pb-1 flex-shrink-0">
+            <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
+        </div>
+        <!-- Header -->
+        <div class="px-4 py-2 flex justify-between items-center border-b border-gray-100 flex-shrink-0">
+            <h2 class="text-[20px] font-bold tracking-tight text-[#0f0f0f]">Rewards Center</h2>
+            <button id="close-earnings-btn" class="p-1 text-gray-900 rounded-full hover:bg-gray-100">
+                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M18 6L6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <!-- Content -->
+        <div class="flex-1 overflow-y-auto pb-6 relative">
+            <!-- Filter Row (Dropdown) & Reload Button -->
+            <div class="px-4 mt-3 mb-4 relative flex items-center justify-between w-full">
+                <div class="relative inline-block text-left">
+                    <button id="earnings-filter-btn" class="flex items-center gap-1 text-[13px] font-medium text-[#0f0f0f] border border-gray-300 px-3 py-1.5 rounded-lg active:bg-gray-100 transition-colors">
+                        <span id="active-filter-text">Today</span>
+                        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M12 15.7L5.6 9.4l.7-.7 5.6 5.6 5.6-5.6.7.7-6.2 6.3z"/></svg>
+                    </button>
+                    <div id="filter-dropdown" class="hidden absolute left-0 top-10 w-40 bg-white border border-gray-200 shadow-xl rounded-lg z-[70] py-1">
+                        <a href="#" class="filter-option block px-4 py-2 text-[14px] text-gray-800 hover:bg-gray-100" data-value="today">Today</a>
+                        <a href="#" class="filter-option block px-4 py-2 text-[14px] text-gray-800 hover:bg-gray-100" data-value="yesterday">Yesterday</a>
+                        <a href="#" class="filter-option block px-4 py-2 text-[14px] text-gray-800 hover:bg-gray-100" data-value="this_week">This week</a>
+                        <a href="#" class="filter-option block px-4 py-2 text-[14px] text-gray-800 hover:bg-gray-100" data-value="this_month">This month</a>
+                        <a href="#" class="filter-option block px-4 py-2 text-[14px] text-gray-800 hover:bg-gray-100" data-value="last_month">Last month</a>
+                        <a href="#" class="filter-option block px-4 py-2 text-[14px] text-gray-800 hover:bg-gray-100" data-value="this_year">This year</a>
+                        <a href="#" class="filter-option block px-4 py-2 text-[14px] text-gray-800 hover:bg-gray-100" data-value="all">All time</a>
+                    </div>
+                </div>
+                <!-- Reload Button -->
+                <button id="refresh-earnings-btn" class="p-1.5 text-gray-600 rounded-full hover:bg-gray-100 active:bg-gray-200 transition-colors">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                </button>
+            </div>
+
+            <!-- Loading Spinner (Overlays Content) -->
+            <div id="earnings-loader" class="hidden absolute inset-0 bg-white/90 z-50 flex-col items-center justify-start pt-20">
+                <div class="animate-spin rounded-full h-10 w-10 border-4 border-gray-200 border-t-[#065fd4]"></div>
+            </div>
+
+            <!-- Total Earnings Card & Trend -->
+            <div class="px-4 text-center mb-6">
+                <p class="text-[14px] text-[#606060] mb-1">Estimated revenue</p>
+                <h3 id="earnings-amount" class="text-[36px] font-bold text-[#0f0f0f]">$0.00</h3>
+                <p id="earnings-trend" class="text-[13px] text-green-700 font-medium flex items-center justify-center gap-1 mt-1">
+                    <svg id="trend-icon" viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></svg>
+                    <span id="trend-text">Loading...</span>
+                </p>
+            </div>
+            
+            <!-- Dynamic Bar Chart -->
+            <div class="px-4 mb-6">
+                <div id="chart-container" class="flex items-end justify-between h-24 gap-1.5 border-b border-gray-200 pb-1">
+                    <div class="chart-bar w-full bg-[#e5e5e5] h-[10%] rounded-t-sm transition-all duration-500"></div>
+                    <div class="chart-bar w-full bg-[#e5e5e5] h-[10%] rounded-t-sm transition-all duration-500"></div>
+                    <div class="chart-bar w-full bg-[#e5e5e5] h-[10%] rounded-t-sm transition-all duration-500"></div>
+                    <div class="chart-bar w-full bg-[#e5e5e5] h-[10%] rounded-t-sm transition-all duration-500"></div>
+                    <div class="chart-bar w-full bg-[#e5e5e5] h-[10%] rounded-t-sm transition-all duration-500"></div>
+                    <div class="chart-bar w-full bg-[#e5e5e5] h-[10%] rounded-t-sm transition-all duration-500"></div>
+                    <div class="chart-bar w-full bg-[#065fd4] h-[10%] rounded-t-sm relative transition-all duration-500"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-[#606060] mt-1">
+                    <span id="chart-start-label">12 AM</span>
+                    <span id="chart-end-label">11 PM</span>
+                </div>
+            </div>
+
+            <!-- YouTube Studio Style Options List -->
+            <div class="border-t-[6px] border-[#f2f2f2]">
+                <div class="px-4 py-3.5 border-b border-gray-100 flex justify-between items-center active:bg-gray-50 cursor-pointer">
+                    <div class="flex items-center gap-3.5">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6 text-[#0f0f0f]" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                        <span class="text-[15px] font-medium text-[#0f0f0f]">Available Tasks</span>
+                    </div>
+                    <span id="available-tasks-badge" class="bg-[#cc0000] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-sm tracking-wide">...</span>
+                </div>
+
+                <div class="px-4 py-3.5 border-b border-gray-100 flex justify-between items-center active:bg-gray-50 cursor-pointer">
+                    <div class="flex items-center gap-3.5">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6 text-[#0f0f0f]" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <span class="text-[15px] text-[#0f0f0f]">Completed Tasks</span>
+                    </div>
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 text-gray-400" fill="currentColor"><path d="M9.4 18.4l-1.4-1.4 5.6-5.6-5.6-5.6 1.4-1.4 7 7z"/></svg>
+                </div>
+
+                <!-- Updated: Payout with Wallet Icon -->
+                <div class="px-4 py-3.5 border-b border-gray-100 flex justify-between items-center active:bg-gray-50 cursor-pointer">
+                    <div class="flex items-center gap-3.5">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6 text-[#0f0f0f]" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5zm0 0H16a2 2 0 010-4h5M16 12a2 2 0 100-4 2 2 0 000 4z" /></svg>
+                        <span class="text-[15px] text-[#0f0f0f]">Payouts</span>
+                    </div>
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 text-gray-400" fill="currentColor"><path d="M9.4 18.4l-1.4-1.4 5.6-5.6-5.6-5.6 1.4-1.4 7 7z"/></svg>
+                </div>
+
+                <div class="px-4 py-3.5 border-b border-gray-100 flex justify-between items-center active:bg-gray-50 cursor-pointer">
+                     <div class="flex items-center gap-3.5">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6 text-[#0f0f0f]" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" /><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" /></svg>
+                        <span class="text-[15px] text-[#0f0f0f]">Revenue Breakdown</span>
+                    </div>
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 text-gray-400" fill="currentColor"><path d="M9.4 18.4l-1.4-1.4 5.6-5.6-5.6-5.6 1.4-1.4 7 7z"/></svg>
+                </div>
+
+                <!-- Updated: History with Clock Icon -->
+                <div class="px-4 py-3.5 border-b border-gray-100 flex justify-between items-center active:bg-gray-50 cursor-pointer">
+                     <div class="flex items-center gap-3.5">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6 text-[#0f0f0f]" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <span class="text-[15px] text-[#0f0f0f]">History</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW: HIDDEN SETTINGS MODAL (Triggered by Search icon) -->
+    <div id="manual-settings-modal" class="fixed inset-0 bg-black/60 z-[80] hidden items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 transform scale-95 transition-transform duration-300">
+            <h3 class="text-[18px] font-bold text-[#0f0f0f] mb-4">Manual Config</h3>
+            <p class="text-[13px] text-gray-500 mb-4">Set baseline earning values. Other dates will be calculated automatically based on these.</p>
+            
+            <label class="block text-[13px] font-medium text-gray-700 mb-1">Today's Earnings ($)</label>
+            <input type="number" id="manual-today-input" placeholder="e.g. 125.50" class="w-full border border-gray-300 rounded-lg p-2 mb-4 text-[15px] focus:border-blue-500 outline-none">
+            
+            <label class="block text-[13px] font-medium text-gray-700 mb-1">All Time Earnings ($)</label>
+            <input type="number" id="manual-alltime-input" placeholder="e.g. 5500.20" class="w-full border border-gray-300 rounded-lg p-2 mb-6 text-[15px] focus:border-blue-500 outline-none">
+            
+            <div class="flex justify-end gap-3">
+                <button id="cancel-settings-btn" class="px-4 py-2 text-[14px] font-medium text-gray-600 rounded-full hover:bg-gray-100">Cancel</button>
+                <button id="save-settings-btn" class="px-4 py-2 text-[14px] font-medium text-white bg-[#065fd4] rounded-full active:bg-blue-700">Apply Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- NOTIFICATION PANEL LOGIC ---
+        const notifBtn = document.getElementById('notification-btn');
+        const closeNotifBtn = document.getElementById('close-notif-btn');
+        const notifPanel = document.getElementById('notification-panel');
+
+        notifBtn.addEventListener('click', () => {
+            notifPanel.classList.remove('translate-x-full');
+            // Hide the red dot once opened
+            const redDot = notifBtn.querySelector('div');
+            if (redDot) redDot.style.display = 'none';
+        });
+
+        closeNotifBtn.addEventListener('click', () => {
+            notifPanel.classList.add('translate-x-full');
+        });
+
+        // --- EARNINGS MODAL LOGIC ---
+        const earningsBtn = document.getElementById('earnings-btn');
+        const closeEarningsBtn = document.getElementById('close-earnings-btn');
+        const earningsModal = document.getElementById('earnings-modal');
+        const earningsOverlay = document.getElementById('earnings-overlay');
+
+        function openEarnings() {
+            earningsOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            earningsModal.classList.remove('translate-y-full');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+            if(currentFilter === 'today') updateEarningsData('today'); // Load default on open
+        }
+
+        function closeEarnings() {
+            earningsOverlay.classList.add('opacity-0', 'pointer-events-none');
+            earningsModal.classList.add('translate-y-full');
+            document.body.style.overflow = '';
+            document.getElementById('filter-dropdown').classList.add('hidden'); // Close dropdown if open
+        }
+
+        earningsBtn.addEventListener('click', openEarnings);
+        closeEarningsBtn.addEventListener('click', closeEarnings);
+        earningsOverlay.addEventListener('click', closeEarnings); // Click outside to close
+
+        // --- DYNAMIC EARNINGS ENGINE ---
+        let manualConfig = { today: null, allTime: null };
+        let currentFilter = 'today';
+        let earningsCache = {}; 
+        
+        // --- REAL TIME CONSTRAINTS ---
+        const now = new Date();
+        const randomStartDay = Math.floor(Math.random() * 4) + 4; // Picks 4th - 7th
+        // All time strictly begins last month on the random date
+        const allStart = new Date(now.getFullYear(), now.getMonth() - 1, randomStartDay); 
+        const maxDays = Math.ceil((now - allStart) / (1000 * 60 * 60 * 24)) + 1; // Exact days channel has existed
+        
+        let dailyEarnings = []; 
+
+        const formatMoney = (num) => "$" + num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+        // Generates history bounded strictly by maxDays
+        function generateHistory() {
+            dailyEarnings = [];
+            let baseDay = manualConfig.today !== null ? manualConfig.today : (Math.random() * (150.50 - 100.60) + 100.60);
+
+            for(let i = 0; i < maxDays; i++) {
+                if (i === 0) {
+                    dailyEarnings.push(baseDay);
+                } else {
+                    const variance = 0.2;
+                    dailyEarnings.push(baseDay * (1 - variance + (Math.random() * variance * 2)));
+                }
+            }
+
+            if (manualConfig.allTime !== null) {
+                let sumOthers = 0;
+                for(let i = 1; i < maxDays; i++) sumOthers += dailyEarnings[i];
+
+                const remainingToDistribute = manualConfig.allTime - dailyEarnings[0];
+                const scale = sumOthers > 0 ? (remainingToDistribute / sumOthers) : 0;
+
+                for(let i = 1; i < maxDays; i++) {
+                    dailyEarnings[i] *= scale;
+                }
+            }
+        }
+
+        generateHistory();
+
+        function calculateEarnings(filter) {
+            let daysToSum = 1;
+            let startIndex = 0; 
+
+            switch(filter) {
+                case 'today': 
+                    startIndex = 0; daysToSum = 1; 
+                    break;
+                case 'yesterday': 
+                    startIndex = 1; daysToSum = 1; 
+                    break;
+                case 'this_week': 
+                    startIndex = 0; daysToSum = now.getDay() + 1; 
+                    break;
+                case 'this_month': 
+                    startIndex = 0; daysToSum = now.getDate(); 
+                    break;
+                case 'last_month': 
+                    daysToSum = new Date(now.getFullYear(), now.getMonth(), 0).getDate(); 
+                    startIndex = now.getDate(); 
+                    break;
+                case 'this_year':
+                    const startOfYear = new Date(now.getFullYear(), 0, 1);
+                    daysToSum = Math.ceil((now - startOfYear) / (1000 * 60 * 60 * 24));
+                    startIndex = 0;
+                    break;
+                case 'all': 
+                    daysToSum = maxDays;
+                    startIndex = 0;
+                    break;
+            }
+
+            // CRITICAL FIX: Shrink the calculation window if it tries to fetch days before the channel existed!
+            if (startIndex >= maxDays) {
+                daysToSum = 0; // The entire period requested is from before the channel existed
+            } else if (startIndex + daysToSum > maxDays) {
+                daysToSum = maxDays - startIndex; // Caps the days to exact valid creation limit
+            }
+
+            let currentTotal = 0;
+            let previousTotal = 0;
+
+            for(let i = 0; i < daysToSum; i++) {
+                currentTotal += dailyEarnings[startIndex + i] || 0;
+            }
+
+            // Accurate previous period logic (Will naturally calculate $0 for days before channel existed)
+            for(let i = 0; i < daysToSum; i++) {
+                let prevIndex = startIndex + daysToSum + i;
+                if (prevIndex < maxDays) {
+                    previousTotal += dailyEarnings[prevIndex];
+                }
+            }
+
+            let chartData = [];
+            let remaining = currentTotal;
+            for(let i=0; i<6; i++) {
+                let chunk = currentTotal > 0 ? currentTotal * (0.05 + Math.random()*0.15) : 0; 
+                if (chunk > remaining) chunk = remaining;
+                chartData.push(chunk);
+                remaining -= chunk;
+            }
+            chartData.push(remaining > 0 ? remaining : 0); 
+            chartData.sort(() => 0.5 - Math.random()); 
+
+            return { currentTotal, previousTotal, chartData };
+        }
+
+        function updateEarningsData(filter) {
+            currentFilter = filter;
+            const loader = document.getElementById('earnings-loader');
+            const amountEl = document.getElementById('earnings-amount');
+            const trendText = document.getElementById('trend-text');
+            const trendIcon = document.getElementById('trend-icon');
+            const chartBars = document.querySelectorAll('.chart-bar');
+            const startLabel = document.getElementById('chart-start-label');
+            const endLabel = document.getElementById('chart-end-label');
+
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+
+            // --- SMART DATES CALCULATION ---
+            const formatDate = (date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            const formatMonthYear = (date) => date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+
+            // Helper function to prevent labels from going further back than the channel creation date
+            const capDate = (date) => date < allStart ? allStart : date;
+
+            let startLabelStr = '';
+            let endLabelStr = '';
+
+            if (filter === 'today' || filter === 'yesterday') {
+                startLabelStr = '12 AM';
+                endLabelStr = '11 PM';
+            } else if (filter === 'this_week') {
+                const start = new Date(now);
+                start.setDate(now.getDate() - now.getDay()); 
+                startLabelStr = formatDate(capDate(start));
+                endLabelStr = formatDate(now);
+            } else if (filter === 'this_month') {
+                const start = new Date(now.getFullYear(), now.getMonth(), 1);
+                startLabelStr = formatDate(capDate(start));
+                endLabelStr = formatDate(now);
+            } else if (filter === 'last_month') {
+                const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                const end = new Date(now.getFullYear(), now.getMonth(), 0);
+                startLabelStr = formatDate(capDate(start)); // Will change "Feb 1" to "Feb 5" if channel started on the 5th
+                endLabelStr = formatDate(end);
+            } else if (filter === 'this_year') {
+                const start = new Date(now.getFullYear(), 0, 1);
+                const actualStart = capDate(start);
+                // If the channel started this year, show exact date. Otherwise, show Month Year.
+                startLabelStr = actualStart.getTime() === allStart.getTime() ? formatDate(actualStart) : formatMonthYear(actualStart);
+                endLabelStr = formatDate(now);
+            } else if (filter === 'all') {
+                startLabelStr = formatDate(allStart);
+                endLabelStr = formatDate(now);
+            }
+
+            startLabel.textContent = startLabelStr;
+            endLabel.textContent = endLabelStr;
+
+            document.getElementById('active-filter-text').textContent = document.querySelector(`.filter-option[data-value="${filter}"]`).textContent;
+            document.getElementById('filter-dropdown').classList.add('hidden');
+
+            setTimeout(() => {
+                const data = calculateEarnings(filter);
+                amountEl.textContent = formatMoney(data.currentTotal);
+                
+                // ACCURATE PERCENTAGE MATH!
+                const percentChange = data.previousTotal > 0 ? ((data.currentTotal - data.previousTotal) / data.previousTotal) * 100 : 0;
+                const trendUp = percentChange >= 0;
+                const displayPercent = Math.abs(Math.round(percentChange));
+
+                trendText.textContent = `${displayPercent}% ${trendUp ? 'more' : 'less'} than previous period`;
+                trendText.parentElement.className = `text-[13px] font-medium flex items-center justify-center gap-1 mt-1 ${trendUp ? 'text-green-700' : 'text-[#606060]'}`;
+                trendIcon.innerHTML = trendUp 
+                    ? '<path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/>'
+                    : '<path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z"/>';
+
+                const maxVal = Math.max(...data.chartData);
+                chartBars.forEach((bar, index) => {
+                    const heightPct = Math.max(10, (data.chartData[index] / maxVal) * 100);
+                    bar.style.height = `${heightPct}%`;
+                });
+
+                loader.classList.add('hidden');
+                loader.classList.remove('flex');
+            }, 600);
+        }
+
+        // Dropdown interactions
+        const filterBtn = document.getElementById('earnings-filter-btn');
+        const filterMenu = document.getElementById('filter-dropdown');
+        filterBtn.addEventListener('click', () => filterMenu.classList.toggle('hidden'));
+        
+        document.querySelectorAll('.filter-option').forEach(opt => {
+            opt.addEventListener('click', (e) => {
+                e.preventDefault();
+                updateEarningsData(e.target.dataset.value);
+            });
+        });
+
+        // Add refresh button logic
+        document.getElementById('refresh-earnings-btn').addEventListener('click', () => {
+            generateHistory(); // Regenerate all raw data
+            updateEarningsData(currentFilter); // Re-render UI
+        });
+
+        // --- MANUAL CONFIGURATION (Search Button Hook) ---
+        const searchBtn = document.getElementById('search-btn');
+        const settingsModal = document.getElementById('manual-settings-modal');
+        const cancelSettings = document.getElementById('cancel-settings-btn');
+        const saveSettings = document.getElementById('save-settings-btn');
+
+        searchBtn.addEventListener('click', () => {
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+            setTimeout(() => settingsModal.classList.remove('opacity-0'), 10);
+            
+            document.getElementById('manual-today-input').value = manualConfig.today || '';
+            document.getElementById('manual-alltime-input').value = manualConfig.allTime || '';
+        });
+
+        function closeSettings() {
+            settingsModal.classList.add('opacity-0');
+            setTimeout(() => {
+                settingsModal.classList.add('hidden');
+                settingsModal.classList.remove('flex');
+            }, 300);
+        }
+
+        cancelSettings.addEventListener('click', closeSettings);
+
+        saveSettings.addEventListener('click', () => {
+            const todayVal = parseFloat(document.getElementById('manual-today-input').value);
+            const allTimeVal = parseFloat(document.getElementById('manual-alltime-input').value);
+            
+            manualConfig.today = isNaN(todayVal) ? null : todayVal;
+            manualConfig.allTime = isNaN(allTimeVal) ? null : allTimeVal;
+            
+            closeSettings();
+            
+            // Recalculate everything based on new base rules
+            generateHistory(); 
+
+            if(!earningsModal.classList.contains('translate-y-full')) {
+                updateEarningsData(currentFilter);
+            }
+        });
+
+        // --- FULLSCREEN LOGIC ---
+        const exploreBtn = document.getElementById('explore-btn');
+        exploreBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {
+                    const body = document.body;
+                    if(body.webkitRequestFullscreen) body.webkitRequestFullscreen();
+                });
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        });
+
+        // --- VIDEO PLAYER LOGIC ---
+        window.playVideo = function(containerId, videoId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<iframe class="w-full h-full absolute inset-0 bg-black" src="https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        };
+
+        function timeSince(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = seconds / 86400;
+            if (interval >= 1) return Math.floor(interval) + (Math.floor(interval) === 1 ? " day ago" : " days ago");
+            interval = seconds / 3600;
+            if (interval >= 1) return Math.floor(interval) + (Math.floor(interval) === 1 ? " hr ago" : " hrs ago");
+            interval = seconds / 60;
+            if (interval >= 1) return Math.floor(interval) + (Math.floor(interval) === 1 ? " minute ago" : " minutes ago");
+            return "Just now";
+        }
+
+        function getDeterministicRandom(seedStr) {
+            let hash = 0;
+            for (let i = 0; i < seedStr.length; i++) hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+            return Math.abs(hash | 0) / 2147483648; 
+        }
+
+        function generateViews(videoId) {
+            const rand = getDeterministicRandom(videoId);
+            if (rand > 0.8) return Math.floor(rand * 5) + "." + Math.floor((rand*100)%10) + "M views";
+            return Math.floor(rand * 900) + 10 + "K views";
+        }
+
+        function generateDuration(videoId) {
+            const rand = getDeterministicRandom(videoId + "dur");
+            return `${Math.floor(rand * 15) + 2}:${Math.floor(rand * 60).toString().padStart(2, '0')}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DYNAMIC TASKS BADGE ---
+            let tasksCount = Math.floor(Math.random() * 7) + 7; // Generates 7 to 13
+            if (tasksCount === 10) tasksCount = Math.random() > 0.5 ? 9 : 11; // Never 10
+            document.getElementById('available-tasks-badge').textContent = tasksCount + ' NEW';
+
+            // --- TAGS ---
+            const baseTags = ["Podcasts", "AI", "Music", "Gaming", "News", "Live", "Programming", "Tech", "Shorts"];
+            const shuffledTags = baseTags.sort(() => 0.5 - Math.random());
+            const finalTags = ["All", ...shuffledTags];
+            const tagsContainer = document.getElementById('tags-container');
+            finalTags.forEach((tag, index) => {
+                const btn = document.createElement('button');
+                btn.className = index === 0 ? "flex-shrink-0 bg-black text-white px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap" : "flex-shrink-0 bg-gray-100 text-black px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap active:bg-gray-200";
+                btn.textContent = tag;
+                tagsContainer.appendChild(btn);
+            });
+
+            // --- FETCH DATA (FEED & NOTIFICATIONS) ---
+            const feedContainer = document.getElementById('video-feed');
+            feedContainer.innerHTML = Array(3).fill(`<div class="flex flex-col mb-4"><div class="w-full aspect-video animate-shimmer"></div><div class="flex gap-3 px-3 pt-3"><div class="w-9 h-9 rounded-full animate-shimmer flex-shrink-0"></div><div class="flex-1 flex flex-col gap-2 mt-1 pr-4"><div class="h-4 w-full animate-shimmer rounded"></div><div class="h-3 w-2/3 animate-shimmer rounded"></div></div></div></div>`).join('');
+
+            const channelIds = ['UCBJycsmduvYEL83R_U4JriQ', 'UCKy1dAqELo0zrOtPkf0eTMw', 'UCX6OQ3DkcsbYNE6H8uQQuVA', 'UC16niRr50-MSBwiO3YDb3RA', 'UCCezIgC97PvUuR4_gbFUs5g', 'UCsBjURrPoezykLs9EqgamOA'];
+            const fetchPromises = channelIds.map(id => fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent('https://www.youtube.com/feeds/videos.xml?channel_id='+id)}`).then(res => res.json()));
+
+            Promise.allSettled(fetchPromises).then(results => {
+                let liveVideos = [];
+                const oneMonthAgo = new Date();
+                oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+
+                results.forEach(result => {
+                    if (result.status === 'fulfilled' && result.value.status === 'ok') {
+                        const data = result.value;
+                        const channelId = data.feed.url.match(/channel_id=([^&]+)/)?.[1] || '';
+                        data.items.forEach(item => {
+                            if (new Date(item.pubDate) > oneMonthAgo) {
+                                const videoId = item.link.match(/v=([^&]+)/)?.[1];
+                                if (videoId) {
+                                    liveVideos.push({ 
+                                        id: videoId, 
+                                        title: item.title, 
+                                        channel: item.author, 
+                                        time: timeSince(new Date(item.pubDate)), 
+                                        views: generateViews(videoId), 
+                                        duration: generateDuration(videoId), 
+                                        thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`, 
+                                        fallbackUrl: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
+                                        avatarUrl: `https://unavatar.io/youtube/${channelId}` 
+                                    });
+                                }
+                            }
+                        });
+                    }
+                });
+
+                // Shuffle videos for feed
+                let feedVideos = [...liveVideos].sort(() => 0.5 - Math.random());
+                feedContainer.innerHTML = '';
+                
+                feedVideos.forEach((video, index) => {
+                    const article = document.createElement('article');
+                    article.className = "flex flex-col mb-4";
+                    const containerId = `player-container-${index}`;
+                    
+                    article.innerHTML = `
+                        <div id="${containerId}" class="relative w-full aspect-video bg-gray-200 cursor-pointer group" onclick="playVideo('${containerId}', '${video.id}')">
+                            <img src="${video.thumbnailUrl}" onerror="this.onerror=null; this.src='${video.fallbackUrl}'" class="w-full h-full object-cover" alt="Thumbnail" loading="lazy">
+                            <div class="absolute bottom-1.5 right-1.5 bg-black/80 text-white text-[12px] px-1.5 py-0.5 rounded font-medium group-hover:opacity-0 transition-opacity">${video.duration}</div>
+                        </div>
+                        
+                        <div class="flex gap-3 px-3 pt-3">
+                            <div class="flex-shrink-0 w-9 h-9 rounded-full bg-gray-100 overflow-hidden mt-0.5 border border-gray-100">
+                                <img src="${video.avatarUrl}" class="w-full h-full object-cover" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(video.channel)}&background=random'">
+                            </div>
+                            <div class="flex-1 flex flex-col pr-4">
+                                <h3 class="text-[14px] font-medium text-[#0f0f0f] leading-[1.3] line-clamp-2">${video.title}</h3>
+                                <div class="text-[12px] text-[#606060] mt-1 flex items-center flex-wrap">
+                                    <span>${video.channel}</span><span class="mx-1">•</span><span>${video.views}</span><span class="mx-1">•</span><span>${video.time}</span>
+                                </div>
+                            </div>
+                            <button class="flex-shrink-0 self-start mt-0.5 text-gray-900 p-1">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                            </button>
+                        </div>
+                    `;
+                    feedContainer.appendChild(article);
+                });
+
+                // --- GENERATE NOTIFICATIONS DYNAMICALLY ---
+                const notifContainer = document.getElementById('notif-list-container');
+                notifContainer.innerHTML = ''; // Clear skeleton
+                
+                // Shuffle differently for notifications, grab 10
+                let notifVideos = [...liveVideos].sort(() => 0.5 - Math.random()).slice(0, 10);
+                
+                // Split into Important (3) and Today (7)
+                const importantVids = notifVideos.slice(0, 3);
+                const todayVids = notifVideos.slice(3, 10);
+
+                const renderNotifItem = (video) => `
+                    <div class="flex items-start gap-3 px-3 py-3 hover:bg-gray-50 active:bg-gray-100 cursor-pointer">
+                        <div class="w-1.5 h-1.5 rounded-full bg-[#065fd4] flex-shrink-0 mt-4"></div>
+                        <img src="${video.avatarUrl}" class="w-9 h-9 rounded-full flex-shrink-0 mt-1 object-cover" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(video.channel)}&background=random'">
+                        <div class="flex-1 min-w-0 pr-1">
+                            <p class="text-[14px] text-[#0f0f0f] leading-[1.35]">
+                                <span class="font-bold">${video.channel}</span><br>
+                                <span class="text-[#0f0f0f] line-clamp-2 mt-0.5">Uploaded: ${video.title}</span>
+                            </p>
+                            <p class="text-[12px] text-[#606060] mt-1">${video.time}</p>
+                        </div>
+                        <img src="${video.thumbnailUrl}" onerror="this.onerror=null; this.src='${video.fallbackUrl}'" class="w-[86px] h-[48px] rounded-lg object-cover flex-shrink-0 bg-gray-200">
+                        <button class="p-1 -mr-2 text-[#0f0f0f] self-start mt-0.5">
+                            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                        </button>
+                    </div>
+                `;
+
+                let notifHtml = '';
+                
+                if(importantVids.length > 0) {
+                    notifHtml += `<h3 class="px-4 pt-4 pb-2 text-[14px] text-gray-600 font-medium">Important</h3>`;
+                    importantVids.forEach(v => notifHtml += renderNotifItem(v));
+                }
+                
+                if(todayVids.length > 0) {
+                    notifHtml += `<h3 class="px-4 pt-4 pb-2 text-[14px] text-gray-600 font-medium">Today</h3>`;
+                    todayVids.forEach(v => notifHtml += renderNotifItem(v));
+                }
+
+                notifContainer.innerHTML = notifHtml;
+            });
+        });
+    </script>
+</body>
+</html>

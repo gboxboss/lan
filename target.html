@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Target Mobile App Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'target-red': '#cc0000',
+                        'target-dark-red': '#aa0000',
+                        'target-gray': '#f5f5f5',
+                    },
+                    fontFamily: {
+                        sans: ['Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        body {
+            background-color: #e5e7eb;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .app-container {
+            max-width: 414px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding-bottom: 80px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- STICKY HEADER -->
+    <header class="px-4 pt-12 pb-0 bg-white sticky top-0 z-40 border-b border-gray-200">
+        <!-- Top Row: Menu, Logo, Cart -->
+        <div class="flex justify-between items-center mb-4">
+            <div class="cursor-pointer text-gray-800 hover:text-target-red transition">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-7 h-7">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+            </div>
+            
+            <div class="flex-1 flex justify-center">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c5/Target_Corporation_logo_%28vector%29.svg" alt="Target Logo" class="h-8 w-8">
+            </div>
+            
+            <div class="relative cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-7 h-7 text-gray-800">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+                </svg>
+                <span class="absolute -top-1 -right-1 bg-target-red text-white text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center">2</span>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="flex items-center bg-target-gray rounded-lg p-2.5 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-gray-500 ml-1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </svg>
+            <input type="text" placeholder="Search" class="bg-transparent border-none outline-none flex-1 ml-2 text-[16px] placeholder-gray-500 text-gray-800">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-gray-500 mr-3 cursor-pointer hover:text-target-red transition"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" /></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-gray-500 mr-1 cursor-pointer hover:text-target-red transition"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H4.875c-.621 0-1.125.504-1.125 1.125v2.625M3.75 16.5v2.625c0 .621.504 1.125 1.125 1.125h2.625M16.5 20.25h2.625c.621 0 1.125-.504 1.125-1.125V16.5M20.25 7.5V4.875c0-.621-.504-1.125-1.125-1.125H16.5M3.75 12h16.5" /></svg>
+        </div>
+
+        <div class="flex justify-between text-[14px] font-bold w-full">
+            <div class="flex flex-col border-b-[3px] border-target-red pb-2 cursor-pointer w-[30%] text-left">
+                <span class="text-gray-900">Pickup</span><span class="text-[12px] text-target-red font-medium leading-none mt-0.5">My Store</span>
+            </div>
+            <div class="flex flex-col pb-2 cursor-pointer w-[30%] text-center">
+                <span class="text-gray-500">Delivery</span><span class="text-[12px] text-gray-500 font-medium leading-none mt-0.5">To <span class="dynamic-zip">90210</span></span>
+            </div>
+            <div class="flex flex-col pb-2 cursor-pointer w-[30%] text-right pr-2 rounded-lg">
+                <span class="text-gray-500">Shipping</span><span class="text-[12px] text-gray-500 font-medium leading-none mt-0.5">To <span class="dynamic-zip">90210</span></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-2">
+        <div class="px-4 mt-2 mb-6">
+            <div class="bg-target-red rounded-xl p-4 text-white shadow-sm relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="flex items-center gap-2 mb-1">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c5/Target_Corporation_logo_%28vector%29.svg" style="filter: brightness(0) invert(1);" class="h-5 w-5">
+                        <h2 class="font-bold text-lg tracking-tight">Target Circle™</h2>
+                    </div>
+                    <p class="text-[15px] font-medium mb-3">Target Circle Week is here! Save up to 40% on top tech, home & more.</p>
+                    <button class="bg-white text-target-red font-bold text-sm px-4 py-2 rounded-full shadow-sm hover:bg-gray-100 transition">Shop all deals</button>
+                </div>
+                <div class="absolute -right-8 -top-8 w-32 h-32 border-4 border-white opacity-20 rounded-full"></div>
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 border-4 border-white opacity-20 rounded-full"></div>
+            </div>
+        </div>
+
+        <div class="px-4 flex gap-3 mb-8">
+            <div class="flex-1 bg-target-gray rounded-lg p-3 flex flex-col items-center justify-center cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-target-red mb-1"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" /></svg>
+                <span class="text-xs font-bold text-gray-800">Wallet</span>
+            </div>
+            <div class="flex-1 bg-target-gray rounded-lg p-3 flex flex-col items-center justify-center cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-target-red mb-1"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14.25l6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185ZM9.75 9h.008v.008H9.75V9Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 4.5h.008v.008h-.008V13.5Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
+                <span class="text-xs font-bold text-gray-800">Purchases</span>
+            </div>
+            <div class="flex-1 bg-target-gray rounded-lg p-3 flex flex-col items-center justify-center cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-target-red mb-1"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 1 0 9.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1 1 14.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" /></svg>
+                <span class="text-xs font-bold text-gray-800">Registry</span>
+            </div>
+        </div>
+
+        <h3 class="px-4 font-bold text-lg text-gray-900 mb-3">Shop by category</h3>
+        <div class="flex overflow-x-auto gap-4 px-4 pb-4 hide-scrollbar">
+            <!-- Category 1 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer w-[72px] flex-shrink-0 group">
+                <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center bg-orange-100 group-hover:bg-orange-200 transition"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+                <span class="text-xs font-medium text-center leading-tight">Home</span>
+            </div>
+            <!-- Category 2 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer w-[72px] flex-shrink-0 group">
+                <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center bg-blue-100 group-hover:bg-blue-200 transition"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a8.5 8.5 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></div>
+                <span class="text-xs font-medium text-center leading-tight">Clothing</span>
+            </div>
+            <!-- Category 3 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer w-[72px] flex-shrink-0 group">
+                <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center bg-green-100 group-hover:bg-green-200 transition"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+                <span class="text-xs font-medium text-center leading-tight">Grocery</span>
+            </div>
+            <!-- Category 4 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer w-[72px] flex-shrink-0 group">
+                <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center bg-purple-100 group-hover:bg-purple-200 transition"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></div>
+                <span class="text-xs font-medium text-center leading-tight">Electronics</span>
+            </div>
+            <!-- Category 5 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer w-[72px] flex-shrink-0 group">
+                <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center bg-pink-100 group-hover:bg-pink-200 transition"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg></div>
+                <span class="text-xs font-medium text-center leading-tight">Baby</span>
+            </div>
+            <!-- Category 6 -->
+            <div class="flex flex-col items-center gap-2 cursor-pointer w-[72px] flex-shrink-0 group">
+                <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center bg-gray-100 border border-gray-300 group-hover:bg-gray-200 transition"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></div>
+                <span class="text-xs font-bold text-gray-600 text-center leading-tight">See All</span>
+            </div>
+        </div>
+
+        <div class="h-2 w-full bg-target-gray my-4"></div>
+
+        <div class="flex justify-between items-end px-4 mb-3">
+            <h3 class="font-bold text-lg text-gray-900 leading-none">Top picks for you</h3>
+            <span class="text-sm text-gray-600 font-medium">See all</span>
+        </div>
+        
+        <div id="product-carousel" class="flex overflow-x-auto gap-4 px-4 pb-6 hide-scrollbar"></div>
+
+        <div class="px-4 mb-8">
+            <div class="bg-[#f2ebdf] rounded-xl flex overflow-hidden">
+                <div class="p-4 flex-1 flex flex-col justify-center">
+                    <h4 class="font-bold text-xl text-gray-900 mb-1 tracking-tight">Home Refresh</h4>
+                    <p class="text-sm text-gray-700 mb-3">Update your space for less.</p>
+                    <a href="#" class="text-sm font-bold border-b-2 border-gray-900 inline-block w-max pb-0.5">Shop now</a>
+                </div>
+                <div class="w-2/5">
+                    <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=300&h=300&fit=crop" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-end px-4 mb-3">
+            <h3 class="font-bold text-lg text-gray-900 leading-none">More to consider</h3>
+        </div>
+        
+        <div id="product-grid" class="grid grid-cols-2 gap-3 px-4 pb-6"></div>
+
+        <div class="px-4 pb-10 mb-8">
+             <button class="w-full border border-gray-300 text-gray-900 font-bold py-3 rounded-full hover:bg-gray-50 transition active:scale-[0.98]">Show more</button>
+        </div>
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 max-w-[414px] mx-auto bg-white border-t border-gray-200 z-50 px-2 pb-safe pt-2">
+        <div class="flex justify-between items-center h-[60px]">
+            <div class="flex flex-col items-center justify-center flex-1 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-[26px] h-[26px] text-target-red"><path d="M11.47 3.841a.75.75 0 0 1 1.06 0l8.99 8.99a.75.75 0 0 1-1.06 1.061l-.46-.461v8.319a.75.75 0 0 1-.75.75H14.5a.75.75 0 0 1-.75-.75v-4.5h-3.5v4.5a.75.75 0 0 1-.75.75H4.75a.75.75 0 0 1-.75-.75V13.43l-.46.461a.75.75 0 1 1-1.06-1.06l8.99-8.99Z" /></svg>
+                <span class="text-[10px] font-bold text-target-red mt-1">Home</span>
+            </div>
+            <div class="flex flex-col items-center justify-center flex-1 cursor-pointer text-gray-500 hover:text-gray-900">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-[26px] h-[26px]"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                <span class="text-[10px] font-medium mt-1">Target Circle</span>
+            </div>
+            <div class="flex flex-col items-center justify-center flex-1 cursor-pointer text-gray-500 hover:text-gray-900">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-[26px] h-[26px]"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" /></svg>
+                <span class="text-[10px] font-medium mt-1">Shop</span>
+            </div>
+            <div class="flex flex-col items-center justify-center flex-1 cursor-pointer text-gray-500 hover:text-gray-900 relative">
+                <div class="relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-[26px] h-[26px]"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" /></svg>
+                    <span class="absolute -top-1 -right-1 bg-target-red text-white text-[9px] font-bold h-3.5 w-3.5 rounded-full flex items-center justify-center">2</span>
+                </div>
+                <span class="text-[10px] font-medium mt-1">Cart</span>
+            </div>
+            <div class="flex flex-col items-center justify-center flex-1 cursor-pointer text-gray-500 hover:text-gray-900">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-[26px] h-[26px]"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+                <span class="text-[10px] font-medium mt-1">My Target</span>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Reward In-App Modal -->
+    <div id="reward-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white rounded-2xl p-6 w-[80%] max-w-[320px] text-center shadow-2xl transform scale-95 transition-transform duration-300" id="reward-modal-content">
+            <div class="w-16 h-16 bg-target-red rounded-full flex items-center justify-center mx-auto mb-4">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c5/Target_Corporation_logo_%28vector%29.svg" style="filter: brightness(0) invert(1);" class="h-8 w-8">
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Reward Applied!</h2>
+            <p class="text-gray-600 mb-2 text-sm">Your Target Circle reward has been added to your account.</p>
+            <div id="reward-amount" class="text-4xl font-extrabold text-target-red mb-6">$0.00</div>
+            <button onclick="closeRewardModal()" class="w-full bg-target-red text-white font-bold py-3 rounded-full hover:bg-target-dark-red transition active:scale-95">
+                Start Shopping
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        const productDatabase = [
+            { id: 1, name: "Fjallraven - Foldsack No. 1 Backpack", price: 109.95, origPrice: 129.99, image: "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 2, name: "Mens Casual Premium Slim Fit T-Shirts", price: 22.30, origPrice: null, image: "https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_.jpg", stockStatus: "", stockColor: "", fulfillment: "Free shipping" },
+            { id: 3, name: "Mens Cotton Jacket", price: 55.99, origPrice: 65.00, image: "https://fakestoreapi.com/img/71li-ujtlAL._AC_UX679_.jpg", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 4, name: "Mens Casual Slim Fit", price: 15.99, origPrice: null, image: "https://fakestoreapi.com/img/71YXzeOuslL._AC_UY879_.jpg", stockStatus: "Limited stock", stockColor: "text-orange-600", fulfillment: "at My Store" },
+            { id: 5, name: "WD 2TB Elements Portable External Hard Drive", price: 64.00, origPrice: 89.00, image: "https://fakestoreapi.com/img/61IBBVJvSDL._AC_SY879_.jpg", stockStatus: "", stockColor: "", fulfillment: "Free shipping" },
+            { id: 6, name: "SanDisk SSD PLUS 1TB Internal SSD", price: 109.00, origPrice: null, image: "https://fakestoreapi.com/img/61U7T1koQqL._AC_SX679_.jpg", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 7, name: "WD 4TB Gaming Drive Works with Playstation 4", price: 114.00, origPrice: 129.99, image: "https://fakestoreapi.com/img/61mtL65D4cL._AC_SX679_.jpg", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 8, name: "Samsung 49-Inch CHG90 144Hz Curved Gaming Monitor", price: 999.99, origPrice: 1199.99, image: "https://fakestoreapi.com/img/81Zt42O02K._AC_SX679_.jpg", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 9, name: "Beats Studio Pro Wireless Headphones", price: 249.99, origPrice: 349.99, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "Free shipping" },
+            { id: 10, name: "Smart Watch Series 8 GPS 45mm", price: 199.99, origPrice: null, image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 11, name: "Nike Men's Revolution 6 Running Shoes", price: 54.99, origPrice: 65.00, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300&h=300&fit=crop", stockStatus: "", stockColor: "", fulfillment: "Free shipping" },
+            { id: 12, name: "Nike Black Air Force 1", price: 100.00, origPrice: null, image: "https://images.unsplash.com/photo-1578262825743-a4e402caea76?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 13, name: "Luxury Perfume Spray 100ml", price: 85.00, origPrice: 105.00, image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "Free shipping" },
+            { id: 14, name: "Apple AirPods Pro (2nd Generation)", price: 249.00, origPrice: 249.00, image: "https://images.unsplash.com/photo-1606220838315-056192d5e927?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 15, name: "JBL Flip 5 Waterproof Portable Speaker", price: 119.95, origPrice: 129.95, image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=300&h=300&fit=crop", stockStatus: "Limited stock", stockColor: "text-orange-600", fulfillment: "Free shipping" },
+            { id: 16, name: "Sony WH-1000XM4 Wireless Noise Canceling", price: 348.00, origPrice: 348.00, image: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 17, name: "Logitech MX Master 3S Wireless Mouse", price: 99.99, origPrice: null, image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 18, name: "Amazon Echo Dot (5th Gen) Smart speaker", price: 49.99, origPrice: 49.99, image: "https://images.unsplash.com/photo-1543512214-318c7553f230?w=300&h=300&fit=crop", stockStatus: "", stockColor: "", fulfillment: "Free shipping" },
+            { id: 19, name: "Kindle Paperwhite 8GB (Ad-Supported)", price: 139.99, origPrice: 139.99, image: "https://images.unsplash.com/photo-1592496001020-d31bd830651f?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 20, name: "Nintendo Switch OLED Model", price: 349.99, origPrice: 349.99, image: "https://images.unsplash.com/photo-1627856013091-fed6e4e30025?w=300&h=300&fit=crop", stockStatus: "Limited stock", stockColor: "text-orange-600", fulfillment: "at My Store" },
+            { id: 21, name: "PlayStation 5 Console", price: 499.99, origPrice: null, image: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "Free shipping" },
+            { id: 22, name: "Xbox Series X Console", price: 499.00, origPrice: null, image: "https://images.unsplash.com/photo-1605901309584-818e25960b8f?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 23, name: "Crock-Pot 6-Quart Slow Cooker", price: 34.99, origPrice: 39.99, image: "https://images.unsplash.com/photo-1584269600519-112d08914d1a?w=300&h=300&fit=crop", stockStatus: "", stockColor: "", fulfillment: "Free shipping" },
+            { id: 24, name: "Dyson V8 Absolute Cord-Free Vacuum", price: 399.99, origPrice: 449.99, image: "https://images.unsplash.com/photo-1558317374-067fb5f30001?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" },
+            { id: 25, name: "Keurig K-Classic Coffee Maker", price: 109.99, origPrice: 149.99, image: "https://images.unsplash.com/photo-1541167760496-1628856ab772?w=300&h=300&fit=crop", stockStatus: "In stock", stockColor: "text-green-700", fulfillment: "at My Store" }
+        ];
+
+        window.unusedProducts = [];
+
+        window.createProductCard = function(product, isGrid = false) {
+            const priceClass = product.origPrice ? 'text-target-red' : 'text-gray-900';
+            const origPriceHtml = product.origPrice ? `<span class="text-[12px] text-gray-500 line-through font-normal pl-1">$${product.origPrice.toFixed(2)}</span>` : '';
+            const stockHtml = product.stockStatus ? `<span class="${product.stockColor} font-bold">${product.stockStatus}</span> ` : '';
+            const containerClass = isGrid ? 'w-full product-card' : 'w-[140px] flex-shrink-0 product-card';
+            const imgHeightClass = isGrid ? 'h-[160px]' : 'h-[140px]';
+            const btnClass = isGrid ? 'bg-gray-100 text-gray-900 hover:bg-gray-200' : 'bg-target-red text-white hover:bg-target-dark-red';
+
+            return `
+            <div class="${containerClass} flex flex-col" data-product-id="${product.id}">
+                <div class="relative w-full ${imgHeightClass} bg-white rounded-lg border border-gray-200 mb-2 overflow-hidden flex items-center justify-center p-2">
+                    <div class="absolute top-2 right-2 bg-white rounded-full p-1 shadow-sm cursor-pointer z-10 hover:bg-gray-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-gray-400 hover:text-target-red transition-colors"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" /></svg>
+                    </div>
+                    <img src="${product.image}" alt="${product.name}" onerror="window.handleImageError(this, ${isGrid})" class="object-contain h-full w-full mix-blend-multiply">
+                </div>
+                <div class="text-[16px] font-bold ${priceClass}">$${product.price.toFixed(2)}${origPriceHtml}</div>
+                <div class="text-[13px] text-gray-800 leading-tight mt-1 mb-2 line-clamp-2 min-h-[32px]">${product.name}</div>
+                <div class="text-[11px] text-gray-500 mb-3">${stockHtml}${product.fulfillment}</div>
+                <button class="mt-auto w-full ${btnClass} font-bold text-sm py-2 rounded-full transition active:scale-95 transform">Add to cart</button>
+            </div>
+            `;
+        };
+
+        window.handleImageError = function(imgElement, isGrid) {
+            imgElement.onerror = null; // Prevent infinite loops
+            
+            if (window.unusedProducts.length === 0) {
+                imgElement.src = "https://placehold.co/300x300/ffffff/cccccc?text=Unavailable";
+                return;
+            }
+            
+            // Get next unique product
+            const backupProduct = window.unusedProducts.pop();
+            const cardContainer = imgElement.closest('.product-card');
+            
+            if (cardContainer && cardContainer.parentNode) {
+                const temp = document.createElement('div');
+                temp.innerHTML = window.createProductCard(backupProduct, isGrid);
+                cardContainer.parentNode.replaceChild(temp.firstElementChild, cardContainer);
+            }
+        };
+
+        function renderProducts() {
+            const carousel = document.getElementById('product-carousel');
+            const grid = document.getElementById('product-grid');
+            
+            // Shuffle database precisely and safely pop unique items
+            let shuffled = [...productDatabase].sort(() => 0.5 - Math.random());
+            
+            // Pop first 5 for carousel
+            const carouselProducts = [];
+            for (let i = 0; i < 5; i++) {
+                 if (shuffled.length > 0) carouselProducts.push(shuffled.pop());
+            }
+            
+            // Pop next 4 for grid
+            const gridProducts = [];
+            for (let i = 0; i < 4; i++) {
+                 if (shuffled.length > 0) gridProducts.push(shuffled.pop());
+            }
+            
+            // The remainder are strictly exclusively available as unused
+            window.unusedProducts = shuffled;
+
+            carousel.innerHTML = carouselProducts.map(p => window.createProductCard(p, false)).join('');
+            grid.innerHTML = gridProducts.map(p => window.createProductCard(p, true)).join('');
+        }
+
+        function randomizeZipCodes() {
+            const randomZip = Math.floor(Math.random() * 90000) + 10000;
+            document.querySelectorAll('.dynamic-zip').forEach(el => el.textContent = randomZip);
+        }
+        
+        function showRewardModal() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const amount = urlParams.get('amount') || '$500.00';
+            document.getElementById('reward-amount').textContent = amount;
+            
+            const modal = document.getElementById('reward-modal');
+            const content = document.getElementById('reward-modal-content');
+            
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-100', 'pointer-events-auto');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+        
+        function closeRewardModal() {
+            const modal = document.getElementById('reward-modal');
+            const content = document.getElementById('reward-modal-content');
+            
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.classList.remove('opacity-100', 'pointer-events-auto');
+            content.classList.add('scale-95');
+            content.classList.remove('scale-100');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            randomizeZipCodes();
+            
+            // Show modal after 1 second if opened via notification click
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('amount')) {
+                setTimeout(() => {
+                    showRewardModal();
+                }, 1000);
+            }
+        });
+    </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,3310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>LockScreen Studio</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;1,300&family=Raleway:wght@100;200&family=Nunito:wght@200;300&family=Share+Tech+Mono&family=DM+Sans:wght@200;300;400&family=Roboto:wght@300;400;500&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    /* Balance Addition Animation */
+    .bal-pop {
+      animation: bal-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes bal-pop {
+      0% { transform: scale(0.92); opacity: 0.8; }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    :root {
+      --bg: #08080f;
+      --surf: #10101a;
+      --surf2: #161621;
+      --surf3: #1c1c2a;
+      --brd: rgba(255, 255, 255, .07);
+      --txt: #e5e5f0;
+      --mut: #585878;
+      --acc: #7c6af7;
+      --acc2: #a78bfa
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg)
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      color: var(--txt);
+      display: flex
+    }
+
+    ::-webkit-scrollbar {
+      width: 3px
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--surf3);
+      border-radius: 2px
+    }
+
+    /* ═══════════ EDITOR ═══════════ */
+    .ed {
+      width: 320px;
+      min-width: 320px;
+      height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--surf3) transparent;
+      background: var(--surf);
+      border-right: 1px solid var(--brd);
+      display: flex;
+      flex-direction: column
+    }
+
+    .ed-top {
+      padding: 15px 17px 12px;
+      border-bottom: 1px solid var(--brd);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      background: var(--surf);
+      z-index: 30
+    }
+
+    .ed-ico {
+      width: 27px;
+      height: 27px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--acc), var(--acc2));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .ed-ttl {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -.3px
+    }
+
+    .pill {
+      margin-left: auto;
+      background: var(--surf3);
+      border-radius: 20px;
+      padding: 2px 8px;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--mut)
+    }
+
+    .sec {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--brd);
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .slbl {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--mut)
+    }
+
+    /* theme cards */
+    .tgrid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px
+    }
+
+    .tcard {
+      aspect-ratio: 9/15;
+      border-radius: 8px;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      border: 2.5px solid transparent;
+      transition: transform .14s, border-color .14s
+    }
+
+    .tcard:hover {
+      transform: scale(1.07)
+    }
+
+    .tcard.on {
+      border-color: var(--acc);
+      box-shadow: 0 0 0 1px var(--acc)
+    }
+
+    .tcard-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center
+    }
+
+    .tcard-ov {
+      position: absolute;
+      inset: 0
+    }
+
+    .tcard-lbl {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 3px 0 4px;
+      font-size: 5.5px;
+      font-weight: 700;
+      text-align: center;
+      color: rgba(255, 255, 255, .9);
+      background: linear-gradient(0deg, rgba(0, 0, 0, .85), transparent);
+      letter-spacing: .6px;
+      text-transform: uppercase
+    }
+
+    /* wallpaper grid */
+    .wgrid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px
+    }
+
+    .wthumb {
+      aspect-ratio: 9/16;
+      border-radius: 6px;
+      cursor: pointer;
+      background-size: cover;
+      background-position: center;
+      border: 2px solid transparent;
+      transition: transform .13s, border-color .13s;
+      overflow: hidden;
+      position: relative
+    }
+
+    .wthumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, .22);
+      transition: opacity .13s
+    }
+
+    .wthumb:hover::after,
+    .wthumb.on::after {
+      opacity: 0
+    }
+
+    .wthumb:hover {
+      transform: scale(1.05)
+    }
+
+    .wthumb.on {
+      border-color: var(--acc);
+      box-shadow: 0 0 0 1px var(--acc)
+    }
+
+    /* inputs */
+    label {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--mut)
+    }
+
+    .ir {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px
+    }
+
+    .ig {
+      display: flex;
+      flex-direction: column;
+      gap: 3px
+    }
+
+    input[type=text],
+    textarea,
+    input[type=range] {
+      background: var(--surf2);
+      border: 1px solid var(--brd);
+      color: var(--txt);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-family: 'Outfit', sans-serif;
+      width: 100%;
+      outline: none;
+      transition: border-color .14s, box-shadow .14s
+    }
+
+    input[type=text]:focus,
+    textarea:focus {
+      border-color: var(--acc);
+      box-shadow: 0 0 0 3px rgba(124, 106, 247, .12)
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 50px;
+      line-height: 1.5
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--mut);
+      opacity: .45
+    }
+
+    input[type=range] {
+      padding: 0;
+      height: 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surf3)
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--acc);
+      cursor: pointer
+    }
+
+    .logo-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start
+    }
+
+    .logo-prev {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 9px;
+      background: var(--surf3);
+      border: 1px solid var(--brd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden
+    }
+
+    .logo-prev img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px
+    }
+
+    .logo-ins {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px
+    }
+
+    .fbtn {
+      background: var(--surf3);
+      border: 1px solid var(--brd);
+      color: var(--mut);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 10.5px;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 500;
+      transition: all .13s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%
+    }
+
+    .fbtn:hover {
+      border-color: var(--acc);
+      color: var(--txt)
+    }
+
+    .togrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .toglbl {
+      font-size: 12px;
+      font-weight: 500
+    }
+
+    .tog {
+      width: 38px;
+      height: 21px;
+      background: var(--surf3);
+      border-radius: 11px;
+      cursor: pointer;
+      position: relative;
+      transition: background .2s;
+      border: 1px solid var(--brd)
+    }
+
+    .tog.on {
+      background: var(--acc);
+      border-color: var(--acc)
+    }
+
+    .tog::after {
+      content: '';
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      background: #fff;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: transform .2s;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .3)
+    }
+
+    .tog.on::after {
+      transform: translateX(17px)
+    }
+
+    /* camera offset slider */
+    .cam-row {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .cam-val {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--acc2);
+      min-width: 34px;
+      text-align: right
+    }
+
+    /* notification templates */
+    .tpl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px
+    }
+
+    .tpl-btn {
+      background: var(--surf2);
+      border: 1px solid var(--brd);
+      border-radius: 10px;
+      padding: 8px 6px 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: border-color .14s, background .14s;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .tpl-btn:hover {
+      border-color: var(--acc);
+      background: rgba(124, 106, 247, .08)
+    }
+
+    .tpl-btn.on {
+      border-color: var(--acc);
+      background: rgba(124, 106, 247, .12)
+    }
+
+    .tpl-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surf3);
+      flex-shrink: 0
+    }
+
+    .tpl-ico img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain
+    }
+
+    .tpl-name {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--txt);
+      text-align: center;
+      line-height: 1.2
+    }
+
+    /* action buttons */
+    .btn-row {
+      display: flex;
+      gap: 8px
+    }
+
+    .btn-fs,
+    .btn-exp {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: opacity .14s, transform .1s;
+    }
+
+    .btn-fs {
+      background: var(--surf3);
+      color: var(--txt);
+      border: 1px solid var(--brd)
+    }
+
+    .btn-fs:hover {
+      border-color: var(--acc);
+      color: var(--acc2)
+    }
+
+    .btn-exp {
+      background: linear-gradient(135deg, var(--acc), var(--acc2));
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(124, 106, 247, .28)
+    }
+
+    .btn-exp:hover {
+      opacity: .9;
+      transform: translateY(-1px)
+    }
+
+    .btn-exp:active,
+    .btn-fs:active {
+      transform: translateY(0)
+    }
+
+    .ps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px
+    }
+
+    .ps-btn {
+      background: var(--surf2);
+      border: 1px solid var(--brd);
+      color: var(--txt);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 500;
+      transition: all .13s;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 1px
+    }
+
+    .ps-btn span {
+      font-size: 9px;
+      color: var(--mut);
+      font-weight: 400
+    }
+
+    .ps-btn.on {
+      border-color: var(--acc);
+      background: rgba(124, 106, 247, .1);
+      color: var(--acc2)
+    }
+
+    .ps-btn.on span {
+      color: var(--acc2);
+      opacity: .7
+    }
+
+    .hint {
+      font-size: 10px;
+      color: var(--mut);
+      text-align: center;
+      line-height: 1.6
+    }
+
+    /* spinner overlay */
+    .spinner-ov {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(8, 8, 15, .9);
+      backdrop-filter: blur(14px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px
+    }
+
+    .spinner-ov.show {
+      display: flex
+    }
+
+    .spin {
+      width: 42px;
+      height: 42px;
+      border: 3px solid rgba(124, 106, 247, .2);
+      border-top-color: var(--acc);
+      border-radius: 50%;
+      animation: sp .75s linear infinite
+    }
+
+    @keyframes sp {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .spin-txt {
+      font-size: 14px;
+      font-weight: 600
+    }
+
+    .spin-sub {
+      font-size: 11px;
+      color: var(--mut)
+    }
+
+    /* ═══════════ CANVAS PREVIEW ═══════════ */
+    .canvas {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 25% 25%, rgba(124, 106, 247, .08) 0%, transparent 55%),
+        radial-gradient(ellipse at 75% 75%, rgba(167, 139, 250, .06) 0%, transparent 55%), var(--bg)
+    }
+
+    .canvas::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, .022) 1px, transparent 1px);
+      background-size: 28px 28px
+    }
+
+    .ptag {
+      position: absolute;
+      top: 14px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.7px;
+      color: var(--mut);
+      pointer-events: none
+    }
+
+    .pwrap {
+      position: relative;
+      width: 238px;
+      height: 516px
+    }
+
+    .bezel {
+      position: absolute;
+      inset: -7px -5px;
+      background: linear-gradient(160deg, #2c2c3c, #141419);
+      border-radius: 42px;
+      box-shadow: 0 0 0 .5px rgba(255, 255, 255, .12), 0 0 0 1px rgba(0, 0, 0, .9), 0 45px 70px rgba(0, 0, 0, .85)
+    }
+
+    .bezel::before {
+      content: '';
+      position: absolute;
+      left: -2.5px;
+      top: 68px;
+      width: 2.5px;
+      height: 25px;
+      background: #222232;
+      border-radius: 2px 0 0 2px;
+      box-shadow: 0 37px 0 #222232
+    }
+
+    .bezel::after {
+      content: '';
+      position: absolute;
+      right: -2.5px;
+      top: 82px;
+      width: 2.5px;
+      height: 44px;
+      background: #222232;
+      border-radius: 0 2px 2px 0
+    }
+
+    /* ═══════════ LOCK SCREEN BASE ═══════════ */
+    .pscr {
+      position: absolute;
+      inset: 0;
+      border-radius: 36px;
+      overflow: hidden;
+      background: #0d0d18;
+      background-size: cover;
+      background-position: center;
+      transition: background-image .3s
+    }
+
+    .ov {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(0, 0, 0, .44) 0%, rgba(0, 0, 0, .06) 28%, rgba(0, 0, 0, .04) 55%, rgba(0, 0, 0, .6) 100%)
+    }
+
+    .ph {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 9px;
+      height: 9px;
+      background: #000;
+      border-radius: 50%;
+      z-index: 10;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .04)
+    }
+
+    .sb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px 0;
+      z-index: 9;
+      transition: padding .3s
+    }
+
+    .sbt {
+      font-family: 'Roboto', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .sbr {
+      display: flex;
+      align-items: center;
+      gap: 2.5px
+    }
+
+    .bs {
+      width: 15px;
+      height: 7px;
+      border: 1.5px solid rgba(255, 255, 255, .82);
+      border-radius: 1.5px;
+      padding: .7px;
+      position: relative
+    }
+
+    .bs::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.8px;
+      height: 3px;
+      background: rgba(255, 255, 255, .82);
+      border-radius: 0 1px 1px 0
+    }
+
+    .bb {
+      height: 100%;
+      background: #fff;
+      border-radius: .8px;
+      transition: width .3s
+    }
+
+    .bpct {
+      font-family: 'Roboto', sans-serif;
+      font-size: 8.5px;
+      color: rgba(255, 255, 255, .85)
+    }
+
+    .lc {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 38px
+    }
+
+    .lt {
+      font-size: 56px;
+      font-weight: 100;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, .45);
+      transition: all .3s
+    }
+
+    .ld {
+      font-family: 'Roboto', sans-serif;
+      font-size: 11.5px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, .82);
+      margin-top: 3px;
+      transition: all .3s
+    }
+
+    .na {
+      width: 100%;
+      padding: 7px 7px 0;
+      margin-top: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nc {
+      background: rgba(26, 26, 44, .74);
+      transition: all 0.2s ease-out;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .nc:active {
+      transform: scale(0.98);
+      opacity: 0.85;
+      transition: all 0.05s ease;
+    }
+
+    .nc.hidden-anim-main {
+      opacity: 0;
+      transform: translateY(-30px) scale(0.92);
+      pointer-events: none;
+    }
+
+    .kc {
+      background: rgba(18, 18, 34, .78);
+      transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+    }
+    
+    .kc.hidden-anim-keep {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.95);
+      pointer-events: none;
+    }
+
+    .nch {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 3px
+    }
+
+    .nico {
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      padding: 2px;
+      flex-shrink: 0
+    }
+
+    .nico img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block
+    }
+
+    .nap {
+      font-family: 'Roboto', sans-serif;
+      font-size: 8.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .58);
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .ntm {
+      font-family: 'Roboto', sans-serif;
+      font-size: 8.5px;
+      color: rgba(255, 255, 255, .42);
+      white-space: nowrap
+    }
+
+    .ns {
+      font-family: 'Roboto', sans-serif;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .96);
+      line-height: 1.35;
+      margin-bottom: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .nb {
+      font-family: 'Roboto', sans-serif;
+      font-size: 10px;
+      color: rgba(255, 255, 255, .62);
+      line-height: 1.4
+    }
+
+    /* .kc is styled in the first chunk, avoiding duplication */
+    .kc-backdrop {
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      padding: 7px 9px
+    }
+
+    .kt {
+      font-family: 'Roboto', sans-serif;
+      font-size: 9px;
+      color: rgba(255, 255, 255, .76);
+      text-align: center;
+      line-height: 1.4;
+      margin-bottom: 5px
+    }
+
+    .kbs {
+      display: flex;
+      gap: 5px
+    }
+
+    .kb {
+      flex: 1;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .06);
+      color: #fff;
+      border-radius: 6px;
+      padding: 5px;
+      font-size: 9.5px;
+      font-family: 'Roboto', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap
+    }
+
+    .hbar {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78px;
+      height: 3px;
+      background: rgba(255, 255, 255, .28);
+      border-radius: 2px;
+      z-index: 9
+    }
+
+    /* ════ THEMES ════ */
+    .t-noir .ov {
+      background: linear-gradient(180deg, rgba(0, 0, 0, .6) 0%, rgba(0, 0, 0, .04) 26%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, .72) 100%)
+    }
+
+    .t-noir .lt {
+      font-family: 'Playfair Display', serif;
+      font-weight: 300;
+      letter-spacing: -1px
+    }
+
+    .t-noir .ld {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, .65)
+    }
+
+    .t-noir .nc {
+      background: rgba(3, 3, 5, .77);
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 16px
+    }
+
+    .t-noir .kc {
+      background: rgba(3, 3, 5, .70);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 16px
+    }
+
+    .t-noir .nap {
+      font-size: 7.5px;
+      letter-spacing: 1.2px;
+      color: rgba(255, 255, 255, .44)
+    }
+
+    .t-noir .kb {
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .07);
+      border-color: rgba(255, 255, 255, .1)
+    }
+
+    .t-aurora .ov {
+      background: linear-gradient(180deg, rgba(55, 8, 100, .58) 0%, rgba(8, 28, 68, .22) 38%, rgba(0, 55, 75, .28) 76%, rgba(0, 28, 58, .72) 100%)
+    }
+
+    .t-aurora .lt {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 100;
+      letter-spacing: -2px;
+      color: #eaf8ff;
+      text-shadow: 0 0 36px rgba(110, 195, 255, .38)
+    }
+
+    .t-aurora .ld {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 200;
+      font-size: 10px;
+      letter-spacing: 2.8px;
+      text-transform: uppercase;
+      color: rgba(175, 225, 255, .72)
+    }
+
+    .t-aurora .nc {
+      background: rgba(18, 4, 58, .68);
+      border: 1px solid rgba(135, 96, 255, .26);
+      border-radius: 16px
+    }
+
+    .t-aurora .kc {
+      background: rgba(8, 4, 38, .68);
+      border: 1px solid rgba(75, 172, 255, .18);
+      border-radius: 16px
+    }
+
+    .t-aurora .ns {
+      color: rgba(188, 218, 255, .98)
+    }
+
+    .t-aurora .nap {
+      color: rgba(155, 198, 255, .52)
+    }
+
+    .t-aurora .nb {
+      color: rgba(175, 212, 255, .6)
+    }
+
+    .t-aurora .kt {
+      color: rgba(175, 220, 255, .78)
+    }
+
+    .t-aurora .kb {
+      background: rgba(90, 148, 255, .12);
+      border: 1px solid rgba(90, 148, 255, .18);
+      color: rgba(185, 220, 255, .88);
+      border-radius: 8px
+    }
+
+    .t-daylight .ov {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .03) 32%, rgba(0, 0, 0, .03) 68%, rgba(0, 0, 0, .32) 100%)
+    }
+
+    .t-daylight .lt {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 200
+    }
+
+    .t-daylight .ld {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 300;
+      font-size: 11px
+    }
+
+    .t-daylight .nc {
+      background: rgba(255, 255, 255, .82);
+      border: 1px solid rgba(255, 255, 255, .96);
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .16)
+    }
+
+    .t-daylight .kc {
+      background: rgba(255, 255, 255, .74);
+      border: 1px solid rgba(255, 255, 255, .88);
+      border-radius: 16px
+    }
+
+    .t-daylight .nap {
+      color: rgba(0, 0, 0, .44)
+    }
+
+    .t-daylight .ntm {
+      color: rgba(0, 0, 0, .36)
+    }
+
+    .t-daylight .ns {
+      color: rgba(0, 0, 0, .88)
+    }
+
+    .t-daylight .nb {
+      color: rgba(0, 0, 0, .55)
+    }
+
+    .t-daylight .nico {
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, .08)
+    }
+
+    .t-daylight .kt {
+      color: rgba(0, 0, 0, .7)
+    }
+
+    .t-daylight .kb {
+      background: rgba(0, 0, 0, .07);
+      border: 1px solid rgba(0, 0, 0, .09);
+      color: #111
+    }
+
+    .t-cyber .ov {
+      background: linear-gradient(180deg, rgba(0, 8, 14, .78) 0%, rgba(0, 4, 8, .36) 38%, rgba(0, 4, 8, .36) 62%, rgba(0, 8, 14, .88) 100%)
+    }
+
+    .t-cyber .lt {
+      font-family: 'Share Tech Mono', monospace;
+      letter-spacing: 3px;
+      color: #00ffc8;
+      font-size: 44px;
+      text-shadow: 0 0 18px rgba(0, 255, 200, .72), 0 0 44px rgba(0, 255, 200, .32)
+    }
+
+    .t-cyber .ld {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 8.5px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(0, 255, 200, .52)
+    }
+
+    .t-cyber .nc {
+      background: rgba(0, 10, 16, .86);
+      border: 1px solid rgba(0, 255, 200, .26);
+      border-radius: 8px
+    }
+
+    .t-cyber .kc {
+      background: rgba(0, 6, 12, .86);
+      border: 1px solid rgba(255, 75, 175, .24);
+      border-radius: 8px
+    }
+
+    .t-cyber .nap {
+      font-family: 'Share Tech Mono', monospace;
+      color: rgba(0, 255, 200, .48);
+      letter-spacing: 1.5px;
+      font-size: 7px
+    }
+
+    .t-cyber .ntm {
+      font-family: 'Share Tech Mono', monospace;
+      color: rgba(0, 255, 200, .38)
+    }
+
+    .t-cyber .ns {
+      color: #00ffc8;
+      text-shadow: 0 0 7px rgba(0, 255, 200, .48)
+    }
+
+    .t-cyber .nb {
+      color: rgba(0, 255, 200, .52);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px
+    }
+
+    .t-cyber .kt {
+      color: rgba(255, 120, 195, .78);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 8px
+    }
+
+    .t-cyber .kb {
+      background: rgba(0, 255, 200, .07);
+      border: 1px solid rgba(0, 255, 200, .2);
+      color: #00ffc8;
+      border-radius: 4px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 8.5px
+    }
+
+    .t-cyber .sbt {
+      color: #00ffc8;
+      text-shadow: 0 0 5px rgba(0, 255, 200, .55)
+    }
+
+    .t-oneui .ov {
+      background: linear-gradient(180deg, rgba(0, 0, 0, .18) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, .54) 100%)
+    }
+
+    .t-oneui .lt {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 200;
+      font-size: 62px;
+      letter-spacing: -4px
+    }
+
+    .t-oneui .ld {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, .9)
+    }
+
+    .t-oneui .nc {
+      background: rgba(28, 28, 40, .88);
+      border: none;
+      border-radius: 22px;
+      padding: 10px 12px
+    }
+
+    .t-oneui .kc {
+      background: rgba(24, 24, 36, .88);
+      border: none;
+      border-radius: 22px;
+      padding: 8px 11px
+    }
+
+    .t-oneui .ns {
+      font-size: 11.5px;
+      font-weight: 600
+    }
+
+    .t-oneui .nap {
+      font-size: 9px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .52)
+    }
+
+    .t-oneui .nb {
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, .58)
+    }
+
+    .t-oneui .kb {
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .1);
+      border: none;
+      font-weight: 600
+    }
+
+    /* ═══════════ TRUE FULLSCREEN ═══════════ */
+    /* Covers 100% of viewport — NO phone frame */
+    .fso {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9998;
+      display: none;
+      background: #000;
+      background-size: cover;
+      background-position: center;
+      transition: background-image .3s;
+    }
+
+    .fso.open {
+      display: block
+    }
+
+    .fso .ov {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none
+    }
+
+    .fso .sb {
+      position: absolute;
+      top: var(--sb-top, 2px);
+      left: 0;
+      right: 0;
+      padding-top: 8px;
+      padding-bottom: 6px;
+      padding-left: 20px;
+      padding-right: 20px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: auto
+    }
+
+    .fso .sbt {
+      font-family: 'Roboto', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .fso .sbr {
+      display: flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .fso .bs {
+      width: 23px;
+      height: 11px;
+      border: 1.5px solid rgba(255, 255, 255, .82);
+      border-radius: 2px;
+      padding: 1.2px;
+      position: relative
+    }
+
+    .fso .bs::after {
+      content: '';
+      position: absolute;
+      right: -4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 5px;
+      background: rgba(255, 255, 255, .82);
+      border-radius: 0 1px 1px 0
+    }
+
+    .fso .bb {
+      height: 100%;
+      background: #fff;
+      border-radius: 1px;
+      transition: width .3s
+    }
+
+    .fso .bpct {
+      font-family: 'Roboto', sans-serif;
+      font-size: 13px;
+      color: rgba(255, 255, 255, .85)
+    }
+
+    .fso .lc {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 60px
+    }
+
+    .fso .lt {
+      font-size: clamp(80px, 23vw, 120px);
+      font-weight: 100;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 2px 28px rgba(0, 0, 0, .45);
+      transition: all .3s
+    }
+
+    .fso .ld {
+      font-family: 'Roboto', sans-serif;
+      font-size: clamp(15px, 4.5vw, 20px);
+      font-weight: 300;
+      color: rgba(255, 255, 255, .82);
+      margin-top: 7px;
+      transition: all .3s
+    }
+
+    .fso .na {
+      width: min(100%, 480px);
+      padding: 0 18px;
+      margin-top: clamp(18px, 4vh, 36px);
+      display: flex;
+      flex-direction: column;
+      gap: 9px
+    }
+
+    .fso .nc {
+      background: rgba(26, 26, 44, .74);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      padding: 15px 18px
+    }
+
+    .fso .nch {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 6px
+    }
+
+    .fso .nico {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      padding: 3px;
+      flex-shrink: 0
+    }
+
+    .fso .nico img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block
+    }
+
+    .fso .nap {
+      font-family: 'Roboto', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .58);
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .fso .ntm {
+      font-family: 'Roboto', sans-serif;
+      font-size: 12px;
+      color: rgba(255, 255, 255, .42);
+      white-space: nowrap
+    }
+
+    .fso .ns {
+      font-family: 'Roboto', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .96);
+      line-height: 1.35;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .fso .nb {
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      color: rgba(255, 255, 255, .62);
+      line-height: 1.45
+    }
+
+    .fso .kc {
+      /* base background handled globally now */
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      padding: 13px 18px
+    }
+
+    .fso .kt {
+      font-family: 'Roboto', sans-serif;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, .76);
+      text-align: center;
+      line-height: 1.45;
+      margin-bottom: 10px
+    }
+
+    .fso .kbs {
+      display: flex;
+      gap: 9px
+    }
+
+    .fso .kb {
+      flex: 1;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .06);
+      color: #fff;
+      border-radius: 11px;
+      padding: 9px;
+      font-size: 14px;
+      font-family: 'Roboto', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap
+    }
+
+    .fso .hbar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(100px, 35%, 140px);
+      height: 4px;
+      background: rgba(255, 255, 255, .28);
+      border-radius: 2px;
+      z-index: 9
+    }
+
+    /* Theme overrides inside fullscreen */
+    .fso.t-noir .ov {
+      background: linear-gradient(180deg, rgba(0, 0, 0, .6) 0%, rgba(0, 0, 0, .04) 26%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, .72) 100%)
+    }
+
+    .fso.t-noir .lt {
+      font-family: 'Playfair Display', serif;
+      font-weight: 300;
+      letter-spacing: -3px
+    }
+
+    .fso.t-noir .ld {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: rgba(255, 255, 255, .65)
+    }
+
+    .fso.t-noir .nc {
+      background: rgba(3, 3, 5, .77);
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px
+    }
+
+    .fso.t-noir .kc {
+      background: rgba(3, 3, 5, .70);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 22px
+    }
+
+    .fso.t-noir .kb {
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .07);
+      border-color: rgba(255, 255, 255, .1)
+    }
+
+    .fso.t-aurora .ov {
+      background: linear-gradient(180deg, rgba(55, 8, 100, .58) 0%, rgba(8, 28, 68, .22) 38%, rgba(0, 55, 75, .28) 76%, rgba(0, 28, 58, .72) 100%)
+    }
+
+    .fso.t-aurora .lt {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 100;
+      letter-spacing: -4px;
+      color: #eaf8ff;
+      text-shadow: 0 0 40px rgba(110, 195, 255, .4)
+    }
+
+    .fso.t-aurora .ld {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 200;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: rgba(175, 225, 255, .72)
+    }
+
+    .fso.t-aurora .nc {
+      background: rgba(18, 4, 58, .68);
+      border: 1px solid rgba(135, 96, 255, .26);
+      border-radius: 22px
+    }
+
+    .fso.t-aurora .kc {
+      background: rgba(8, 4, 38, .68);
+      border: 1px solid rgba(75, 172, 255, .18);
+      border-radius: 22px
+    }
+
+    .fso.t-aurora .ns {
+      color: rgba(188, 218, 255, .98)
+    }
+
+    .fso.t-aurora .nap {
+      color: rgba(155, 198, 255, .52)
+    }
+
+    .fso.t-aurora .nb {
+      color: rgba(175, 212, 255, .6)
+    }
+
+    .fso.t-aurora .kt {
+      color: rgba(175, 220, 255, .78)
+    }
+
+    .fso.t-aurora .kb {
+      background: rgba(90, 148, 255, .12);
+      border: 1px solid rgba(90, 148, 255, .18);
+      color: rgba(185, 220, 255, .88);
+      border-radius: 10px
+    }
+
+    .fso.t-daylight .ov {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .03) 32%, rgba(0, 0, 0, .03) 68%, rgba(0, 0, 0, .32) 100%)
+    }
+
+    .fso.t-daylight .lt {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 200
+    }
+
+    .fso.t-daylight .ld {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 300
+    }
+
+    .fso.t-daylight .nc {
+      background: rgba(255, 255, 255, .82);
+      border: 1px solid rgba(255, 255, 255, .96);
+      border-radius: 22px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .16)
+    }
+
+    .fso.t-daylight .kc {
+      background: rgba(255, 255, 255, .74);
+      border: 1px solid rgba(255, 255, 255, .88);
+      border-radius: 22px
+    }
+
+    .fso.t-daylight .nap {
+      color: rgba(0, 0, 0, .44)
+    }
+
+    .fso.t-daylight .ntm {
+      color: rgba(0, 0, 0, .36)
+    }
+
+    .fso.t-daylight .ns {
+      color: rgba(0, 0, 0, .88)
+    }
+
+    .fso.t-daylight .nb {
+      color: rgba(0, 0, 0, .55)
+    }
+
+    .fso.t-daylight .nico {
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, .08)
+    }
+
+    .fso.t-daylight .kt {
+      color: rgba(0, 0, 0, .7)
+    }
+
+    .fso.t-daylight .kb {
+      background: rgba(0, 0, 0, .07);
+      border: 1px solid rgba(0, 0, 0, .09);
+      color: #111;
+      border-radius: 10px
+    }
+
+    .fso.t-cyber .ov {
+      background: linear-gradient(180deg, rgba(0, 8, 14, .78) 0%, rgba(0, 4, 8, .36) 38%, rgba(0, 4, 8, .36) 62%, rgba(0, 8, 14, .88) 100%)
+    }
+
+    .fso.t-cyber .lt {
+      font-family: 'Share Tech Mono', monospace;
+      letter-spacing: 5px;
+      color: #00ffc8;
+      text-shadow: 0 0 22px rgba(0, 255, 200, .75), 0 0 55px rgba(0, 255, 200, .35)
+    }
+
+    .fso.t-cyber .ld {
+      font-family: 'Share Tech Mono', monospace;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(0, 255, 200, .52)
+    }
+
+    .fso.t-cyber .nc {
+      background: rgba(0, 10, 16, .86);
+      border: 1px solid rgba(0, 255, 200, .26);
+      border-radius: 12px
+    }
+
+    .fso.t-cyber .kc {
+      background: rgba(0, 6, 12, .86);
+      border: 1px solid rgba(255, 75, 175, .24);
+      border-radius: 12px
+    }
+
+    .fso.t-cyber .nap {
+      font-family: 'Share Tech Mono', monospace;
+      color: rgba(0, 255, 200, .48);
+      letter-spacing: 1.5px
+    }
+
+    .fso.t-cyber .ntm {
+      font-family: 'Share Tech Mono', monospace;
+      color: rgba(0, 255, 200, .38)
+    }
+
+    .fso.t-cyber .ns {
+      color: #00ffc8;
+      text-shadow: 0 0 8px rgba(0, 255, 200, .5)
+    }
+
+    .fso.t-cyber .nb {
+      color: rgba(0, 255, 200, .52);
+      font-family: 'Share Tech Mono', monospace
+    }
+
+    .fso.t-cyber .kt {
+      color: rgba(255, 120, 195, .78);
+      font-family: 'Share Tech Mono', monospace
+    }
+
+    .fso.t-cyber .kb {
+      background: rgba(0, 255, 200, .07);
+      border: 1px solid rgba(0, 255, 200, .2);
+      color: #00ffc8;
+      border-radius: 6px;
+      font-family: 'Share Tech Mono', monospace
+    }
+
+    .fso.t-cyber .sbt {
+      color: #00ffc8;
+      text-shadow: 0 0 6px rgba(0, 255, 200, .6)
+    }
+
+    .fso.t-oneui .ov {
+      background: linear-gradient(180deg, rgba(0, 0, 0, .18) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, .54) 100%)
+    }
+
+    .fso.t-oneui .lt {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 200;
+      letter-spacing: -5px
+    }
+
+    .fso.t-oneui .ld {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      color: rgba(255, 255, 255, .9)
+    }
+
+    .fso.t-oneui .nc {
+      background: rgba(28, 28, 40, .88);
+      border: none;
+      border-radius: 28px;
+      padding: 18px 20px
+    }
+
+    .fso.t-oneui .kc {
+      background: rgba(24, 24, 36, .88);
+      border: none;
+      border-radius: 28px;
+      padding: 15px 20px
+    }
+
+    .fso.t-oneui .ns {
+      font-size: 17px;
+      font-weight: 600
+    }
+
+    .fso.t-oneui .nap {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .52)
+    }
+
+    .fso.t-oneui .nb {
+      font-size: 14.5px;
+      color: rgba(255, 255, 255, .58)
+    }
+
+    .fso.t-oneui .kb {
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .1);
+      border: none;
+      font-weight: 600
+    }
+
+    /* ── INVISIBLE close button — blends into screen, only shows on long-press ── */
+    .fso-close {
+      position: fixed;
+      bottom: 30px;
+      right: 20px;
+      z-index: 9999;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: none;
+      /* completely invisible by default */
+      opacity: 0;
+      transition: opacity .4s;
+    }
+
+    .fso-close.open {
+      display: block
+    }
+
+    /* Only becomes faintly visible on hover/focus — looks like a ghost */
+    .fso-close:hover,
+    .fso-close:focus {
+      opacity: 1
+    }
+
+    .fso-close::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, .3);
+      background: rgba(0, 0, 0, .3);
+      backdrop-filter: blur(8px);
+    }
+
+    .fso-close-x {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: rgba(255, 255, 255, .7);
+      z-index: 1;
+      font-family: sans-serif;
+    }
+
+    /* Tap-and-hold on mobile reveals it */
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══ EDITOR ═══ -->
+  <aside class="ed">
+    <div class="ed-top">
+      <div class="ed-ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="white">
+          <path
+            d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z" />
+        </svg></div>
+      <span class="ed-ttl">LockScreen Studio</span>
+      <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
+        <button onclick="randomizeMockData()" id="btn-rand-mock" style="display:flex; align-items:center; gap:4px; background:var(--surf3); color:var(--txt); border:1px solid var(--brd); border-radius:6px; padding:4px 8px; font-size:10px; font-weight:700; cursor:pointer; font-family:'Outfit', sans-serif;" onmouseover="this.style.borderColor='var(--acc)'; this.style.color='var(--acc2)'" onmouseout="this.style.borderColor='var(--brd)'; this.style.color='var(--txt)'" title="Randomize Mock Data">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.59-9.5l-5.67 5.67"></path><path d="M21.5 8l-6.3-6.3"></path></svg>
+          Randomize
+        </button>
+        <button onclick="openFS()" style="display:flex; align-items:center; gap:4px; background:var(--surf3); color:var(--txt); border:1px solid var(--brd); border-radius:6px; padding:4px 8px; font-size:10px; font-weight:700; cursor:pointer; font-family:'Outfit', sans-serif;" onmouseover="this.style.borderColor='var(--acc)'; this.style.color='var(--acc2)'" onmouseout="this.style.borderColor='var(--brd)'; this.style.color='var(--txt)'">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+          </svg>
+          Full Screen
+        </button>
+        <span class="pill" style="margin-left:0;">v5.0</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="slbl">Theme</div>
+      <div class="tgrid" id="tgrid"></div>
+    </div>
+
+    <div class="sec">
+      <div class="slbl">Wallpaper</div>
+      <div class="wgrid" id="wgrid"></div>
+      <div class="ig"><label>Custom image URL</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="cwp" placeholder="https://…" style="flex:1;">
+          <button class="fbtn" onclick="fetchRandomWallpaper()" id="btn-rand-bg" style="width:auto; padding:0 12px; background:rgba(124,106,247,0.2); border-color:rgba(124,106,247,0.4); color:var(--acc2);" title="Random Wallpaper">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><circle cx="8" cy="8" r="1.5"></circle><circle cx="16" cy="16" r="1.5"></circle><circle cx="8" cy="16" r="1.5"></circle><circle cx="16" cy="8" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle></svg>
+          </button>
+        </div>
+      </div>
+      <button class="fbtn" onclick="document.getElementById('wpfile').click()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" />
+        </svg>
+        Upload wallpaper from device
+      </button>
+      <input type="file" id="wpfile" accept="image/*" style="display:none">
+    </div>
+
+    <div class="sec">
+      <div class="slbl">Status Bar</div>
+      <div class="ig"><label>Battery %</label><input type="text" id="bat" value="40"></div>
+      <div class="ig">
+        <label>Camera cutout offset — slide icons left to avoid camera 📷</label>
+        <div class="cam-row">
+          <input type="range" id="camOff" min="0" max="160" value="75" oninput="updateCamOff(this.value)">
+          <span class="cam-val" id="camOffVal">75px</span>
+        </div>
+        <label style="margin-top:4px">Vertical nudge — move status bar down to align with camera</label>
+        <div class="cam-row">
+          <input type="range" id="sbNudge" min="0" max="20" value="2" oninput="updateSbNudge(this.value)">
+          <span class="cam-val" id="sbNudgeVal">2px</span>
+        </div>
+        <label style="margin-top:2px;font-size:9px;opacity:.6">Default 2px — increase if status bar sits above camera
+          cutout</label>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="slbl">Clock &amp; Date</div>
+      <div
+        style="background:rgba(124,106,247,.1);border:1px solid rgba(124,106,247,.2);border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:8px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--acc2)">
+          <path
+            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm.5 5v5.25l4.5 2.67-.75 1.23L11 13V7h1.5z" />
+        </svg>
+        <span style="font-size:11px;color:var(--acc2);font-weight:500">Live — shows your real current time &amp;
+          date</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="slbl">Notification Templates</div>
+      <div class="tpl-grid" id="tplGrid"></div>
+    </div>
+
+    <div class="sec">
+      <div class="slbl">Notification</div>
+      <div class="ig">
+        <label>App Logo</label>
+        <div class="logo-row">
+          <div class="logo-prev" id="lp">
+            <svg id="lpsvg" viewBox="0 0 24 24" width="18" height="18" fill="rgba(255,255,255,.22)">
+              <path
+                d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+            </svg>
+            <img id="lpimg" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px">
+          </div>
+          <div class="logo-ins">
+            <input type="text" id="lurl" placeholder="Logo URL…">
+            <button class="fbtn" onclick="document.getElementById('lfile').click()">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" />
+              </svg>Upload from device
+            </button>
+            <input type="file" id="lfile" accept="image/*" style="display:none">
+          </div>
+        </div>
+      </div>
+      <div class="ir">
+        <div class="ig"><label>App name</label><input type="text" id="an" value="TARGET"></div>
+        <div class="ig"><label>Time label</label><input type="text" id="nt" value="4 min ago"></div>
+      </div>
+      
+      <div class="ig" style="margin-top:12px; border:1px solid rgba(0,214,50,.3); padding:10px; border-radius:8px; background:rgba(0,214,50,.05)">
+        <label style="color:#00d632; display:flex; gap:6px; align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>App Mock Settings</label>
+        <span style="font-size:10px; opacity:0.6; margin-bottom:6px; display:block">Simulated balance when Cash App is tapped.</span>
+        <input type="text" id="input-cashapp-bal" value="$1,250" style="width:100%; border:1px solid rgba(0,214,50,0.5); border-radius:6px; padding:6px; background:rgba(0,0,0,0.2); color:white; font-weight:600">
+      </div>
+      <div class="togrow" style="margin-bottom:6px; margin-top:8px"><span class="toglbl">Show Subtitle / Domain</span>
+        <div class="tog on" id="subtog" onclick="toggleSub()"></div>
+      </div>
+      <div class="ig" id="subwrap"><label>Subtitle Text</label><input type="text" id="ns" value="Target Reward"></div>
+      
+      <div class="togrow" style="margin-bottom:6px; margin-top:8px"><span class="toglbl">Show Footer Icons</span>
+        <div class="tog on" id="ftog" onclick="toggleFooter()"></div>
+      </div>
+
+      <div class="ig"><label>Body text</label><textarea id="nb">Great news! You just received a $500.00 Target Reward.</textarea>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="slbl">Notification Delay</div>
+      <div class="togrow"><span class="toglbl">Delay Appearance</span>
+        <div class="tog" id="delaytog" onclick="toggleDelay()"></div>
+      </div>
+      <div class="ig" id="delaywrap" style="display:none;flex-direction:column;gap:8px;margin-top:4px">
+        <label>Seconds Delay</label>
+        <input type="number" id="delaysec" value="3" min="1" max="60">
+        <button class="fbtn" id="previewAnimBtn" onclick="triggerAnim()">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Preview Animation Now
+        </button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="slbl">Keep Receiving Prompt</div>
+      <div class="togrow"><span class="toglbl">Show prompt</span>
+        <div class="tog on" id="ktog" onclick="toggleK()"></div>
+      </div>
+      <div class="ig" id="kwrap"><label>App name in prompt</label><input type="text" id="ka" value="TARGET"></div>
+    </div>
+
+    <div class="sec">
+      <div class="slbl">Second Notification</div>
+      <div class="togrow">
+        <span class="toglbl">Show second notification</span>
+        <div class="tog" id="n2tog" onclick="toggleN2()"></div>
+      </div>
+      <div id="n2wrap" style="display:none;flex-direction:column;gap:8px;margin-top:4px">
+        <div class="ig"><label>Body text</label><textarea
+            id="n2b">You have received $546.60 from Target Corporation</textarea></div>
+        <div class="ig"><label>Time label</label><input type="text" id="n2t_input" value="7 min ago"></div>
+        <div
+          style="background:rgba(255,255,255,.04);border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px">
+          <div
+            style="width:26px;height:26px;border-radius:6px;overflow:hidden;background:#fff;padding:2px;flex-shrink:0">
+            <img src="https://i.postimg.cc/rp40Mtgh/icon.jpg"
+              style="width:100%;height:100%;object-fit:contain;display:block">
+          </div>
+          <span style="font-size:10.5px;color:var(--mut)">Uses the payment icon shown above — not editable</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" style="border-bottom:none;padding-bottom:22px">
+      <div class="slbl">Export Image Size</div>
+      <div class="ps-grid">
+        <button class="ps-btn on" onclick="setSize(1080,2400,this)">1080 × 2400<span>Android standard</span></button>
+        <button class="ps-btn" onclick="setSize(1170,2532,this)">1170 × 2532<span>iPhone 14/15</span></button>
+        <button class="ps-btn" onclick="setSize(1080,2340,this)">1080 × 2340<span>Samsung S-series</span></button>
+        <button class="ps-btn" onclick="setSize(828,1792,this)">828 × 1792<span>iPhone 11/XR</span></button>
+      </div>
+      <div class="ir">
+        <div class="ig"><label>Custom W</label><input type="text" id="cw" value="1080"></div>
+        <div class="ig"><label>Custom H</label><input type="text" id="ch" value="2400"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-fs" onclick="openFS()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+          </svg>
+          Full Screen
+        </button>
+        <button class="btn-exp" onclick="exportImg()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+            <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+          </svg>
+          Export PNG
+        </button>
+      </div>
+      <p class="hint" style="margin-top:6px">Full Screen = covers your entire phone screen.<br>Export PNG = download
+        image at full phone resolution.</p>
+    </div>
+  </aside>
+
+  <!-- ═══ CANVAS ═══ -->
+  <main class="canvas">
+    <span class="ptag">Live Preview</span>
+    <div class="pwrap">
+      <div class="bezel"></div>
+      <div class="pscr t-noir" id="pscr">
+        <div class="ov"></div>
+        <div class="ph"></div>
+        <div class="sb" id="e_sb">
+          <span class="sbt" id="e_sbt">10:31</span>
+          <div class="sbr" id="e_sbr">
+            <svg width="11" height="8" viewBox="0 0 15 11">
+              <rect x="0" y="7" width="2.2" height="4" rx=".5" fill="white" opacity=".9" />
+              <rect x="3.2" y="5" width="2.2" height="6" rx=".5" fill="white" opacity=".9" />
+              <rect x="6.4" y="2.5" width="2.2" height="8.5" rx=".5" fill="white" opacity=".9" />
+              <rect x="9.6" y=".5" width="2.2" height="10.5" rx=".5" fill="white" opacity=".28" />
+              <rect x="12.8" y=".5" width="2.2" height="10.5" rx=".5" fill="white" opacity=".28" />
+            </svg>
+            <svg width="11" height="9" viewBox="0 0 24 18">
+              <circle cx="12" cy="16.5" r="2" fill="white" />
+              <path d="M7.5 12C8.8 10.7 10.3 10 12 10s3.2.7 4.5 2" stroke="white" stroke-width="1.8" fill="none"
+                stroke-linecap="round" />
+              <path d="M4.2 8.8C6.2 6.9 8.9 5.8 12 5.8s5.8 1.1 7.8 3" stroke="white" stroke-width="1.8" fill="none"
+                stroke-linecap="round" opacity=".6" />
+            </svg>
+            <div class="bs">
+              <div class="bb" id="e_bb" style="width:40%"></div>
+            </div>
+            <span class="bpct" id="e_bp">40%</span>
+          </div>
+        </div>
+        <div class="lc">
+          <div class="lt" id="e_lt">1:52</div>
+          <div class="ld" id="e_ld">Monday, April 7</div>
+          <div class="na">
+            <div class="nc">
+              <div class="nch">
+                <div class="nico" id="e_ico"><svg id="e_isv" viewBox="0 0 24 24" width="10" height="10"
+                    fill="rgba(0,0,0,.45)">
+                    <path
+                      d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+                  </svg><img id="e_iim" src="" style="display:none;width:100%;height:100%;object-fit:contain"></div>
+                <span class="nap" id="e_an">TARGET</span><span class="ntm" id="e_nt">now</span>
+              </div>
+              <div class="ns" id="e_ns">Sheinjob.Online</div>
+              <div class="nb" id="e_nb">You received $452.70 for writing 5 reviews.</div>
+            </div>
+            <div class="kc kc-backdrop" id="e_kc">
+              <div class="kt" id="e_kt">Keep receiving notifications from the SHEIN app?</div>
+              <div class="kbs"><button class="kb">Keep</button><button class="kb">Manage...</button></div>
+            </div>
+            <!-- second notification card — no keep prompt -->
+            <div class="nc" id="e_n2c" style="display:none">
+              <div class="nch">
+                <div class="nico"><img src="https://i.postimg.cc/rp40Mtgh/icon.jpg"
+                    style="width:100%;height:100%;object-fit:contain;display:block"></div>
+                <span class="nap">Payment</span><span class="ntm" id="e_n2t">now</span>
+              </div>
+              <div class="nb" id="e_n2b">You have received $546.60 from SHEIN Group Ltd.</div>
+            </div>
+          </div>
+        </div>
+        <div class="f-btns" id="lock-footer" style="position:absolute; bottom:14px; left:0; right:0; padding:0 24px; display:flex; justify-content:space-between; z-index:10; pointer-events:none; transition:opacity 0.2s">
+          <div class="fb-icon" style="width:36px; height:36px; border-radius:50%; background:rgba(0,0,0,0.35); backdrop-filter:blur(10px); display:flex; justify-content:center; align-items:center;">
+             <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          </div>
+          <div class="fb-icon" style="width:36px; height:36px; border-radius:50%; background:rgba(0,0,0,0.35); backdrop-filter:blur(10px); display:flex; justify-content:center; align-items:center;">
+             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          </div>
+        </div>
+        <div class="hbar"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ═══ TRUE FULLSCREEN ═══ -->
+  <div class="fso t-noir" id="fso">
+    <div class="ov"></div>
+    <div class="sb" id="f_sb">
+      <span class="sbt" id="f_sbt">10:31</span>
+      <div class="sbr" id="f_sbr" style="transition: color 0.2s;">
+        <svg width="16" height="11" viewBox="0 0 15 11" fill="currentColor">
+          <rect x="0" y="7" width="2.2" height="4" rx=".5" fill="currentColor" opacity=".9" />
+          <rect x="3.2" y="5" width="2.2" height="6" rx=".5" fill="currentColor" opacity=".9" />
+          <rect x="6.4" y="2.5" width="2.2" height="8.5" rx=".5" fill="currentColor" opacity=".9" />
+          <rect x="9.6" y=".5" width="2.2" height="10.5" rx=".5" fill="currentColor" opacity=".28" />
+          <rect x="12.8" y=".5" width="2.2" height="10.5" rx=".5" fill="currentColor" opacity=".28" />
+        </svg>
+        <svg width="16" height="13" viewBox="0 0 24 18">
+          <circle cx="12" cy="16.5" r="2" fill="currentColor" />
+          <path d="M7.5 12C8.8 10.7 10.3 10 12 10s3.2.7 4.5 2" stroke="currentColor" stroke-width="1.8" fill="none"
+            stroke-linecap="round" />
+          <path d="M4.2 8.8C6.2 6.9 8.9 5.8 12 5.8s5.8 1.1 7.8 3" stroke="currentColor" stroke-width="1.8" fill="none"
+            stroke-linecap="round" opacity=".6" />
+          <path d="M1.2 5.8C4 3.1 7.8 1.5 12 1.5s8 1.6 10.8 4.3" stroke="currentColor" stroke-width="1.8" fill="none"
+            stroke-linecap="round" opacity=".3" />
+        </svg>
+        <div class="bs">
+          <div class="bb" id="f_bb" style="width:40%"></div>
+        </div>
+        <span class="bpct" id="f_bp">40%</span>
+      </div>
+    </div>
+    <div class="lc">
+      <div class="lt" id="f_lt">1:52</div>
+      <div class="ld" id="f_ld">Monday, April 7</div>
+      <div class="na">
+        <div class="nc">
+          <div class="nch">
+            <div class="nico" id="f_ico">
+              <svg id="f_isv" viewBox="0 0 24 24" width="14" height="14" fill="rgba(0,0,0,.45)">
+                <path
+                  d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+              </svg>
+              <img id="f_iim" src="" style="display:none;width:100%;height:100%;object-fit:contain">
+            </div>
+            <span class="nap" id="f_an">SHEIN</span>
+            <span class="ntm" id="f_nt">now</span>
+          </div>
+          <div class="ns" id="f_ns">Sheinjob.Online</div>
+          <div class="nb" id="f_nb">You received $452.70 for writing 5 reviews.</div>
+        </div>
+        <div class="kc" id="f_kc">
+          <div class="kt" id="f_kt">Keep receiving notifications from the SHEIN app?</div>
+          <div class="kbs"><button class="kb">Keep</button><button class="kb">Manage...</button></div>
+        </div>
+        <!-- second notification card — no keep prompt -->
+        <div class="nc" id="f_n2c" style="display:none">
+          <div class="nch">
+            <div class="nico"><img src="https://i.postimg.cc/rp40Mtgh/icon.jpg"
+                style="width:100%;height:100%;object-fit:contain;display:block"></div>
+            <span class="nap">Payment</span><span class="ntm" id="f_n2t">now</span>
+          </div>
+          <div class="nb" id="f_n2b">You have received $546.60 from SHEIN Group Ltd.</div>
+        </div>
+      </div>
+    </div>
+    <div class="f-btns" id="lock-footer-fs" style="position:absolute; bottom:30px; left:0; right:0; padding:0 35px; display:flex; justify-content:space-between; z-index:10; pointer-events:none; transition:opacity 0.2s">
+      <div class="fb-icon" style="width:50px; height:50px; border-radius:50%; background:rgba(0,0,0,0.35); backdrop-filter:blur(15px); display:flex; justify-content:center; align-items:center;">
+         <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      </div>
+      <div class="fb-icon" style="width:50px; height:50px; border-radius:50%; background:rgba(0,0,0,0.35); backdrop-filter:blur(15px); display:flex; justify-content:center; align-items:center;">
+         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+      </div>
+    </div>
+    
+    <!-- CASH APP MOCK INTERFACE (HIDDEN BY DEFAULT) -->
+    <div id="cashapp-mock" class="absolute inset-0 z-10 bg-white flex flex-col transition-transform duration-300 transform translate-y-full pointer-events-none ease-out" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:15;">
+        <style>
+            .pill-btn:active { transform: scale(0.96); transition: transform 0.1s; }
+            .option-card:active { background-color: #f9fafb; }
+            .keypad-btn { transition: opacity 0.05s; display: flex; justify-content: center; align-items: center; height: 70px; }
+            .keypad-btn:active { opacity: 0.5; }
+            .nav-icon { transition: color 0.15s ease, fill 0.15s ease; }
+            
+            #cashapp-mock *, #cashapp-mock ::before, #cashapp-mock ::after {
+              box-sizing: border-box;
+            }
+            #cashapp-mock button {
+              border: none; margin: 0; padding: 0; background: transparent; cursor: pointer;
+            }
+            #cashapp-mock ::-webkit-scrollbar { width: 0; background: transparent; }
+            #cashapp-mock, #cashapp-mock * { user-select: none; -webkit-user-select: none; }
+        </style>
+
+        <div id="bank-view" class="flex flex-col h-full bg-white overflow-y-auto pb-[90px] pt-12 px-6" style="width:100%">
+            <header class="flex justify-between items-center z-10 mb-4 mt-2">
+                <button class="w-10 h-10 flex items-center justify-start text-black">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 7V4h3M17 4h3v3M4 17v3h3M17 20h3v-3"></path><line x1="2" y1="12" x2="22" y2="12" stroke-width="1.5"></line>
+                    </svg>
+                </button>
+                <button class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-black relative">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </button>
+            </header>
+            <div class="flex flex-col items-center mt-2">
+                <h1 id="cashapp-main-bal" class="text-[68px] font-bold tracking-[-0.05em] text-black leading-none">$1,250</h1>
+                <div class="mt-4 flex items-center justify-center space-x-1 cursor-pointer group">
+                    <span class="text-[15px] font-medium text-gray-500 group-active:text-gray-700">Routing and Account</span>
+                    <svg class="w-4 h-4 text-gray-400 group-active:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"></path></svg>
+                </div>
+            </div>
+            <div class="flex space-x-3 mt-8 mb-2 w-full">
+                <button class="flex-1 bg-[#F3F4F6] rounded-full py-3.5 font-bold text-[16px] text-black pill-btn transition-transform">Add Cash</button>
+                <button class="flex-1 bg-[#F3F4F6] rounded-full py-3.5 font-bold text-[16px] text-black pill-btn transition-transform">Cash Out</button>
+            </div>
+            <div class="mt-4 space-y-4 w-full">
+                <div class="bg-gray-50 border border-gray-100 rounded-3xl p-5 flex items-center justify-between cursor-pointer option-card hover:bg-gray-100 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center"><i data-lucide="piggy-bank" class="w-6 h-6 text-[#00D632]" stroke-width="2.5"></i></div>
+                        <div><h3 class="font-semibold text-gray-900 text-lg m-0">Savings</h3><p class="text-sm text-gray-500 font-medium m-0">Earn 4.5% APY</p></div>
+                    </div>
+                    <div class="font-semibold text-gray-900 text-lg">$0.00</div>
+                </div>
+                <div class="bg-gray-50 border border-gray-100 rounded-3xl p-5 flex items-center justify-between cursor-pointer option-card hover:bg-gray-100 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center"><i data-lucide="bitcoin" class="w-6 h-6 text-orange-500" stroke-width="2.5"></i></div>
+                        <div><h3 class="font-semibold text-gray-900 text-lg m-0">Bitcoin</h3><p class="text-sm text-gray-500 font-medium m-0">Buy & sell BTC</p></div>
+                    </div>
+                    <div id="cashapp-btc-bal" class="font-semibold text-gray-900 text-lg"></div>
+                </div>
+                <div class="bg-gray-50 border border-gray-100 rounded-3xl p-5 flex items-center justify-between cursor-pointer option-card hover:bg-gray-100 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center"><i data-lucide="trending-up" class="w-6 h-6 text-blue-500" stroke-width="2.5"></i></div>
+                        <div><h3 class="font-semibold text-gray-900 text-lg m-0">Stocks</h3><p class="text-sm text-gray-500 font-medium m-0">Invest with as little as $1</p></div>
+                    </div>
+                    <div class="font-semibold text-gray-900 text-lg">$12.50</div>
+                </div>
+                <!-- Taxes Item -->
+                <div class="bg-gray-50 border border-gray-100 rounded-3xl p-5 flex items-center justify-between cursor-pointer option-card hover:bg-gray-100 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-6 h-6 text-purple-500" stroke-width="2.5"></i>
+                        </div>
+                        <div><h3 class="font-semibold text-gray-900 text-lg m-0">Taxes</h3><p class="text-sm text-gray-500 font-medium m-0">File for free</p></div>
+                    </div>
+                    <div class="font-semibold text-gray-900 text-lg"></div>
+                </div>
+                <!-- Paper Money Item -->
+                <div class="bg-gray-50 border border-gray-100 rounded-3xl p-5 flex items-center justify-between cursor-pointer option-card hover:bg-gray-100 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">
+                            <i data-lucide="banknote" class="w-6 h-6 text-gray-800" stroke-width="2.5"></i>
+                        </div>
+                        <div><h3 class="font-semibold text-gray-900 text-lg m-0">Paper Money</h3><p class="text-sm text-gray-500 font-medium m-0">Deposit near you</p></div>
+                    </div>
+                    <div class="font-semibold text-gray-900 text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="pay-view" class="hidden flex-col h-full bg-[#00D632] pb-[90px] pt-12" style="width:100%">
+            <header class="flex justify-between items-center px-6 z-10 mt-2">
+                <button class="w-10 h-10 flex items-center justify-start text-white">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 7V4h3M17 4h3v3M4 17v3h3M17 20h3v-3"></path><line x1="2" y1="12" x2="22" y2="12" stroke-width="1.5"></line>
+                    </svg>
+                </button>
+                <div class="bg-black/10 text-white rounded-full px-4 py-1 text-[14px] font-bold tracking-wide flex items-center space-x-1 cursor-pointer">
+                    <span>USD</span><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <button class="w-10 h-10 bg-black/10 rounded-full flex items-center justify-center text-white">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </button>
+            </header>
+            <div class="flex-1 flex flex-col justify-center items-center w-full px-4 mb-4">
+                <span id="pay-amount" class="text-white text-[88px] font-bold tracking-[-0.05em] leading-none">$0</span>
+            </div>
+            <div class="px-6 pb-4 w-full">
+                <div class="grid grid-cols-3 gap-y-1 text-[38px] font-semibold text-white text-center mb-6">
+                    <button class="keypad-btn" onclick="appendNum('1')">1</button>
+                    <button class="keypad-btn" onclick="appendNum('2')">2</button>
+                    <button class="keypad-btn" onclick="appendNum('3')">3</button>
+                    <button class="keypad-btn" onclick="appendNum('4')">4</button>
+                    <button class="keypad-btn" onclick="appendNum('5')">5</button>
+                    <button class="keypad-btn" onclick="appendNum('6')">6</button>
+                    <button class="keypad-btn" onclick="appendNum('7')">7</button>
+                    <button class="keypad-btn" onclick="appendNum('8')">8</button>
+                    <button class="keypad-btn" onclick="appendNum('9')">9</button>
+                    <button class="keypad-btn text-[24px]" onclick="appendNum('.')">.</button>
+                    <button class="keypad-btn" onclick="appendNum('0')">0</button>
+                    <button class="keypad-btn flex justify-center items-center" onclick="backspace()">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="flex space-x-4 w-full">
+                    <button class="flex-1 bg-black/15 text-white rounded-full py-4 text-[17px] font-bold pill-btn">Request</button>
+                    <button class="flex-1 bg-white text-[#00D632] rounded-full py-4 text-[17px] font-bold pill-btn shadow-sm">Pay</button>
+                </div>
+            </div>
+        </div>
+
+        <nav id="bottom-nav" class="absolute bottom-0 w-full bg-white border-t border-gray-100 h-[85px] pb-5 pt-3 flex items-center justify-between px-8 z-50">
+            <button id="nav-bank" class="nav-icon flex items-center justify-center text-black" onclick="switchTab('bank')">
+                <div id="cashapp-nav-bal" class="font-bold text-[16px] tracking-tight"></div>
+            </button>
+            <button id="nav-card" class="nav-icon text-[#A0A0A0]" onclick="switchTab('card')">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M2 10h20"></path></svg>
+            </button>
+            <button id="nav-pay" class="nav-icon text-[#A0A0A0]" onclick="switchTab('pay')">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </button>
+            <button id="nav-search" class="nav-icon text-[#A0A0A0]" onclick="switchTab('search')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </button>
+            <button id="nav-activity" class="nav-icon text-[#A0A0A0]" onclick="switchTab('activity')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </button>
+        </nav>
+    </div>
+
+    <div class="hbar" onclick="closeCashApp()" style="z-index: 60; position:relative; cursor:pointer"></div>
+  </div>
+
+  <div id="target-mock" class="absolute inset-0 z-10 bg-white flex flex-col transition-transform duration-300 transform translate-y-full pointer-events-none ease-out" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:10;">
+      <iframe id="target-iframe" src="" class="w-full h-full border-none"></iframe>
+      <div class="hbar" onclick="closeTargetApp()" style="z-index: 60; position:absolute; bottom: 8px; left:50%; transform:translateX(-50%); width: 134px; height: 5px; background: rgba(0,0,0,0.3); border-radius: 100px; cursor:pointer"></div>
+  </div>
+
+  <!-- Invisible close — hover/touch-hold to reveal -->
+  <button class="fso-close" id="fsoCl" onclick="closeFS()" title="Close (hold to reveal)">
+    <span class="fso-close-x">✕</span>
+  </button>
+
+  <!-- Generating spinner -->
+  <div class="spinner-ov" id="spOv">
+    <div class="spin"></div>
+    <div class="spin-txt">Generating image…</div>
+    <div class="spin-sub" id="spSub">Drawing at full resolution</div>
+  </div>
+
+  <script>
+    /* ── DATA ── */
+    const THEMES = [
+      { id: 'noir', lbl: 'Noir', wp: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&q=85' },
+      { id: 'aurora', lbl: 'Aurora', wp: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=800&q=85' },
+      { id: 'daylight', lbl: 'Day', wp: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=85' },
+      { id: 'cyber', lbl: 'Cyber', wp: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=800&q=85' },
+      { id: 'oneui', lbl: 'One UI', wp: 'https://images.unsplash.com/photo-1579546929518-081e2f3d32b0?w=800&q=85' },
+    ];
+    const T_OVS = ['linear-gradient(160deg,#030305,#0d0d10)', 'linear-gradient(160deg,rgba(18,2,52,.88),rgba(0,28,58,.88))', 'linear-gradient(160deg,rgba(255,255,255,.38),rgba(215,238,255,.3))', 'linear-gradient(160deg,rgba(0,7,12,.92),rgba(0,11,18,.92))', 'linear-gradient(160deg,rgba(18,18,30,.9),rgba(26,26,40,.9))'];
+    const WPS = ['https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=400&q=75', 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=400&q=75', 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=75', 'https://images.unsplash.com/photo-1563089145-599997674d42?w=400&q=75', 'https://images.unsplash.com/photo-1579546929518-081e2f3d32b0?w=400&q=75', 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=400&q=75', 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&q=75', 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&q=75', 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&q=75', 'https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=400&q=75', 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=400&q=75', 'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=400&q=75'];
+
+    let curTheme = 'noir', curWp = WPS[0], logoSrc = '', keepOn = true, camOff = 75;
+    let expW = 1080, expH = 2400;
+
+    /* ── THEME GRID ── */
+    (() => {
+      const g = document.getElementById('tgrid');
+      THEMES.forEach((th, i) => {
+        const c = document.createElement('div');
+        c.className = 'tcard' + (th.id === 'noir' ? ' on' : ''); c.dataset.id = th.id;
+        c.innerHTML = `<div class="tcard-bg" style="background-image:url(${th.wp.replace('800', '250')})"></div><div class="tcard-ov" style="background:${T_OVS[i]}"></div><div class="tcard-lbl">${th.lbl}</div>`;
+        c.addEventListener('click', () => setTheme(th.id, i)); g.appendChild(c);
+      });
+    })();
+
+    /* ── WALLPAPER GRID ── */
+    (() => {
+      const g = document.getElementById('wgrid');
+      WPS.forEach((url, i) => {
+        const d = document.createElement('div');
+        d.className = 'wthumb' + (i === 0 ? ' on' : ''); d.style.backgroundImage = `url(${url})`;
+        d.addEventListener('click', () => {
+          document.querySelectorAll('.wthumb').forEach(t => t.classList.remove('on'));
+          d.classList.add('on'); document.getElementById('cwp').value = ''; curWp = url; applyWp();
+        }); g.appendChild(d);
+      });
+    })();
+
+    document.getElementById('cwp').addEventListener('input', function () {
+      const v = this.value.trim(); if (v) { curWp = v; document.querySelectorAll('.wthumb').forEach(t => t.classList.remove('on')); applyWp(); }
+    });
+
+    document.getElementById('wpfile').addEventListener('change', function () {
+      if (this.files && this.files[0]) {
+        const r = new FileReader();
+        r.onload = e => {
+          curWp = e.target.result;
+          document.querySelectorAll('.wthumb').forEach(t => t.classList.remove('on'));
+          document.getElementById('cwp').value = '';
+          applyWp();
+        };
+        r.readAsDataURL(this.files[0]);
+      }
+    });
+
+    function applyWp() {
+      document.getElementById('pscr').style.backgroundImage = `url(${curWp})`;
+      document.getElementById('fso').style.backgroundImage = `url(${curWp.replace('w=400', 'w=1200')})`;
+    }
+
+    function fetchRandomWallpaper() {
+      const btn = document.getElementById('btn-rand-bg');
+      if(btn) btn.style.opacity = '0.5';
+      const seed = Math.floor(Math.random() * 1000000);
+      const url = `https://picsum.photos/seed/${seed}/1080/2400`;
+      const img = new Image();
+      img.onload = () => {
+        const cwp = document.getElementById('cwp');
+        if (cwp) {
+            cwp.value = url;
+            cwp.dispatchEvent(new Event('input'));
+        }
+        if(btn) btn.style.opacity = '1';
+      };
+      img.onerror = () => {
+        if(btn) btn.style.opacity = '1';
+        alert('Failed to fetch wallpaper');
+      };
+      img.src = url;
+    }
+
+    const ALL_T = THEMES.map(t => 't-' + t.id);
+    function setTheme(id, idx) {
+      curTheme = id;
+      document.querySelectorAll('.tcard').forEach(c => c.classList.toggle('on', c.dataset.id === id));
+      ['pscr', 'fso'].forEach(eid => { const el = document.getElementById(eid); ALL_T.forEach(c => el.classList.remove(c)); el.classList.add('t-' + id); });
+      if (!document.getElementById('cwp').value.trim()) {
+        const ti = THEMES.findIndex(t => t.id === id); curWp = WPS[ti];
+        document.querySelectorAll('.wthumb').forEach((t, i) => t.classList.toggle('on', i === ti)); applyWp();
+      }
+    }
+
+    /* ── CAMERA OFFSET ── */
+    function updateCamOff(v) {
+      camOff = parseInt(v) || 0;
+      document.getElementById('camOffVal').textContent = camOff + 'px';
+      // translateX moves icons LEFT only — no vertical change at all
+      document.getElementById('e_sbr').style.transform = `translateX(-${camOff * .18}px)`;
+      document.getElementById('f_sbr').style.transform = `translateX(-${camOff}px)`;
+    }
+
+    function updateSbNudge(v) {
+      const px = parseInt(v) || 0;
+      document.getElementById('sbNudgeVal').textContent = px + 'px';
+      // Move entire fullscreen status bar down by px — aligns with camera cutout ring
+      document.getElementById('fso').style.setProperty('--sb-top', px + 'px');
+    }
+
+    /* ── LOGO ── */
+    document.getElementById('lfile').addEventListener('change', function () {
+      if (this.files && this.files[0]) { const r = new FileReader(); r.onload = e => { logoSrc = e.target.result; applyLogo(); }; r.readAsDataURL(this.files[0]); }
+    });
+    document.getElementById('lurl').addEventListener('input', function () { logoSrc = this.value.trim(); applyLogo(); });
+    function applyLogo() {
+      [['e_iim', 'e_isv'], ['f_iim', 'f_isv']].forEach(([im, sv]) => {
+        const img = document.getElementById(im), svg = document.getElementById(sv);
+        if (logoSrc) { img.src = logoSrc; img.style.display = 'block'; svg.style.display = 'none'; }
+        else { img.style.display = 'none'; svg.style.display = ''; }
+      });
+      const pi = document.getElementById('lpimg'), ps = document.getElementById('lpsvg');
+      if (logoSrc) { pi.src = logoSrc; pi.style.display = 'block'; ps.style.display = 'none'; }
+      else { pi.style.display = 'none'; ps.style.display = ''; }
+    }
+
+    /* ── SYNC ── */
+    const gv = id => (document.getElementById(id) || {}).value || '';
+    const st = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    const sw = (id, v) => { const e = document.getElementById(id); if (e) e.style.width = v; };
+
+    /* ── NOTIFICATION TEMPLATES ── */
+    const TEMPLATES = [
+      {
+        id: 'youtube', name: 'YouTube', company: 'YouTube, LLC',
+        logo: 'https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg',
+        app: 'YouTube', sub: 'Remotizz.com',
+        body: 'You earned $238.50 — your watch-time bonus for this week has been credited.',
+        keep: 'YouTube'
+      },
+      {
+        id: 'google', name: 'Google', company: 'Google LLC',
+        logo: 'https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg',
+        app: 'Google', sub: 'Remotizz.com',
+        body: '$94.00 added to your balance for completing 3 Google Opinion surveys.',
+        keep: 'Google'
+      },
+      {
+        id: 'netflix', name: 'Netflix', company: 'Netflix, Inc.',
+        logo: 'https://i.postimg.cc/C1XqYB5C/Netflix-N.png',
+        app: 'Netflix', sub: 'Remotizz.com',
+        body: 'Binge reward unlocked! $175.00 credited for finishing a series in 24 hours.',
+        keep: 'Netflix'
+      },
+      {
+        id: 'shein', name: 'Shein', company: 'SHEIN Corp.',
+        logo: 'https://i.postimg.cc/cJd6N7cz/shein-logo.png',
+        app: 'SHEIN', sub: 'Remotizz.com',
+        body: 'You received $452.70 for writing 5 reviews on selected items.',
+        keep: 'SHEIN'
+      },
+      {
+        id: 'spotify', name: 'Spotify', company: 'Spotify Inc.',
+        logo: 'https://upload.wikimedia.org/wikipedia/commons/8/84/Spotify_icon.svg',
+        app: 'Spotify', sub: 'Remotizz.com',
+        body: '$61.20 deposited — ad-listening bonus for 4 hrs of premium-free streaming.',
+        keep: 'Spotify'
+      },
+      {
+        id: 'tiktok', name: 'TikTok', company: 'TikTok Inc.',
+        logo: 'https://i.postimg.cc/tTKYwKm9/tik-tok.png',
+        app: 'TikTok', sub: 'Remotizz.com',
+        body: 'Creator payout: $312.00 sent for your video reaching 50K views.',
+        keep: 'TikTok'
+      },
+      {
+        id: 'cashapp', name: 'Cash App', company: 'Block, Inc.',
+        logo: 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Square_Cash_app_logo.svg',
+        app: 'CASH APP', sub: 'Payment received',
+        body: 'A $500.00 cash reward has been added to your balance.',
+        keep: 'CASH APP'
+      },
+      {
+        id: 'target', name: 'Target', company: 'Target Corporation',
+        logo: 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Target_Corporation_logo_%28vector%29.svg',
+        app: 'TARGET', sub: 'Target Reward',
+        body: 'Great news! You just received a $500.00 Target Reward.',
+        keep: 'TARGET'
+      },
+    ];
+
+    function applyTemplate(tpl) {
+      document.querySelectorAll('.tpl-btn').forEach(b => b.classList.toggle('on', b.dataset.id === tpl.id));
+      document.getElementById('an').value = tpl.app;
+      document.getElementById('ns').value = tpl.sub;
+      document.getElementById('nb').value = tpl.body;
+      document.getElementById('ka').value = tpl.keep;
+      document.getElementById('lurl').value = tpl.logo;
+      // second notification: auto-fill body with company name, keep editable
+      const n2body = document.getElementById('n2b');
+      if (n2body) {
+        if (tpl.id === 'target') {
+          const amtMatch = tpl.body.match(/\$([0-9.]+)/);
+          const amt = amtMatch ? amtMatch[1] : '500.00';
+          n2body.value = `You have received $${amt} from ${tpl.company}`;
+        } else {
+          n2body.value = `You have received $546.60 from ${tpl.company}`;
+        }
+      }
+      logoSrc = tpl.logo; applyLogo(); sync();
+    }
+
+    (() => {
+      const g = document.getElementById('tplGrid');
+      TEMPLATES.forEach(tpl => {
+        const btn = document.createElement('button');
+        btn.className = 'tpl-btn'; btn.dataset.id = tpl.id;
+        btn.innerHTML = `
+      <div class="tpl-ico"><img src="${tpl.logo}" alt="${tpl.name}" onerror="this.style.display='none'"></div>
+      <span class="tpl-name">${tpl.name}</span>`;
+        btn.addEventListener('click', () => applyTemplate(tpl));
+        g.appendChild(btn);
+      });
+      // Load Target by default with randomization
+      // Load Target by default with randomization
+      const targetTpl = TEMPLATES.find(t => t.id === 'target') || TEMPLATES[7];
+      const greetings = ["Great news!", "Good news!", "Reward Alert!", "Excellent news!", "Congratulations!"];
+      const amounts = ["500.00", "750.00"];
+      const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
+      const randomAmount = amounts[Math.floor(Math.random() * amounts.length)];
+      targetTpl.body = `${randomGreeting} You just received a $${randomAmount} Target Reward.`;
+      
+      applyTemplate(targetTpl);
+    })();
+
+    ['bat', 'an', 'nt', 'n2t_input', 'ns', 'nb', 'ka'].forEach(id => { const e = document.getElementById(id); if (e) e.addEventListener('input', sync); });
+
+    const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    function getLiveTime() {
+      const now = new Date();
+      let h = now.getHours(), m = now.getMinutes();
+      // 12-hour format, no leading zero
+      const h12 = h % 12 || 12;
+      const mStr = m.toString().padStart(2, '0');
+      const sbH = h.toString().padStart(2, '0'); // 24h for status bar
+      const timeStr = `${h12}:${mStr}`;
+      const sbTimeStr = `${sbH}:${mStr}`;
+      const dateStr = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
+      return { timeStr, sbTimeStr, dateStr };
+    }
+
+    function tickClock() {
+      const { timeStr, sbTimeStr, dateStr } = getLiveTime();
+      ['e_lt', 'f_lt'].forEach(i => st(i, timeStr));
+      ['e_ld', 'f_ld'].forEach(i => st(i, dateStr));
+      ['e_sbt', 'f_sbt'].forEach(i => st(i, sbTimeStr));
+    }
+
+    // Update every second
+    setInterval(tickClock, 1000);
+
+    function sync() {
+      const bat = Math.min(100, Math.max(0, parseInt(gv('bat')) || 40));
+      const ant = gv('an') || 'App', ntt = gv('nt') || 'now', nst = gv('ns') || '', nbt = gv('nb') || '';
+      const n2tt = gv('n2t_input') || 'now';
+      const kat = gv('ka') || 'App', ktx = `Keep receiving notifications from the ${kat} app?`;
+      ['e_bb', 'f_bb'].forEach(i => sw(i, bat + '%'));
+      ['e_bp', 'f_bp'].forEach(i => st(i, bat + '%'));
+      ['e_an', 'f_an'].forEach(i => st(i, ant));
+      ['e_nt', 'f_nt'].forEach(i => st(i, ntt));
+      ['e_n2t', 'f_n2t'].forEach(i => st(i, n2tt));
+      ['e_ns', 'f_ns'].forEach(i => st(i, nst));
+      ['e_nb', 'f_nb'].forEach(i => st(i, nbt));
+      ['e_kt', 'f_kt'].forEach(i => st(i, ktx));
+    }
+
+    /* ── KEEP ── */
+    function toggleK() {
+      keepOn = !keepOn;
+      document.getElementById('ktog').classList.toggle('on', keepOn);
+      ['e_kc', 'f_kc'].forEach(id => document.getElementById(id).style.display = keepOn ? '' : 'none');
+    }
+
+    let n2On = false;
+    function toggleN2() {
+      n2On = !n2On;
+      document.getElementById('n2tog').classList.toggle('on', n2On);
+      document.getElementById('n2wrap').style.display = n2On ? 'flex' : 'none';
+      ['e_n2c', 'f_n2c'].forEach(id => document.getElementById(id).style.display = n2On ? '' : 'none');
+    }
+
+    let subOn = true;
+    function toggleSub() {
+      subOn = !subOn;
+      document.getElementById('subtog').classList.toggle('on', subOn);
+      document.getElementById('subwrap').style.display = subOn ? 'flex' : 'none';
+      ['e_ns', 'f_ns'].forEach(id => {
+         const el = document.getElementById(id);
+         if(el) el.style.display = subOn ? '' : 'none';
+      });
+    }
+
+    let footerOn = true;
+    function toggleFooter() {
+      footerOn = !footerOn;
+      const t = document.getElementById('ftog');
+      if (t) t.classList.toggle('on', footerOn);
+      const f1 = document.getElementById('lock-footer');
+      if (f1) f1.style.opacity = footerOn ? '1' : '0';
+      const f2 = document.getElementById('lock-footer-fs');
+      if (f2) f2.style.opacity = footerOn ? '1' : '0';
+    }
+
+    let delayOn = false;
+    let animTimer = null;
+    let keepTimer = null;
+    function toggleDelay() {
+      delayOn = !delayOn;
+      document.getElementById('delaytog').classList.toggle('on', delayOn);
+      document.getElementById('delaywrap').style.display = delayOn ? 'flex' : 'none';
+      
+      const n2togBtn = document.getElementById('n2tog');
+      if (delayOn) {
+        if (n2On) toggleN2();
+        n2togBtn.style.opacity = '0.5';
+        n2togBtn.style.pointerEvents = 'none';
+      } else {
+        n2togBtn.style.opacity = '1';
+        n2togBtn.style.pointerEvents = 'auto';
+      }
+      resetAnim();
+    }
+
+    function triggerAnim() {
+      if (!delayOn) return;
+      const delayMs = (parseInt(document.getElementById('delaysec').value) || 3) * 1000;
+      
+      const kcBoxes = [document.getElementById('e_kc'), document.getElementById('f_kc')];
+      const ncBoxes = [kcBoxes[0].previousElementSibling, kcBoxes[1].previousElementSibling];
+      
+      [...ncBoxes, ...kcBoxes].forEach(b => {
+         if(!b) return;
+         b.style.transition = 'none';
+      });
+      ncBoxes.forEach(b => { if(b) b.classList.add('hidden-anim-main') });
+      kcBoxes.forEach(b => { if(b) b.classList.add('hidden-anim-keep') });
+      
+      void document.body.offsetHeight;
+      
+      [...ncBoxes, ...kcBoxes].forEach(b => {
+         if(b) b.style.transition = '';
+      });
+      
+      clearTimeout(animTimer);
+      clearTimeout(keepTimer);
+      
+      animTimer = setTimeout(() => {
+         ncBoxes.forEach(b => { if(b) b.classList.remove('hidden-anim-main') });
+         
+         // Force time to "now" when it magically appears
+         const timeInput = document.getElementById('nt');
+         if (timeInput) {
+             timeInput.value = 'now';
+             sync();
+         }
+         
+         keepTimer = setTimeout(() => {
+           kcBoxes.forEach(b => { if(b) b.classList.remove('hidden-anim-keep') });
+         }, 1400); // 1.4s delay for the keep prompt
+      }, delayMs);
+    }
+    
+    function resetAnim() {
+      clearTimeout(animTimer);
+      clearTimeout(keepTimer);
+      
+      const kcBoxes = [document.getElementById('e_kc'), document.getElementById('f_kc')];
+      const ncBoxes = [kcBoxes[0].previousElementSibling, kcBoxes[1].previousElementSibling];
+      
+      [...ncBoxes, ...kcBoxes].forEach(b => {
+         if(!b) return;
+         if(delayOn) {
+            b.style.transition = 'none';
+            if (b.classList.contains('kc')) b.classList.add('hidden-anim-keep');
+            else b.classList.add('hidden-anim-main');
+            void b.offsetHeight;
+            b.style.transition = '';
+         } else {
+            b.classList.remove('hidden-anim-main');
+            b.classList.remove('hidden-anim-keep');
+         }
+      });
+    }
+
+    // wire second notif body to sync
+    (() => {
+      const el = document.getElementById('n2b');
+      if (el) el.addEventListener('input', () => {
+        const v = el.value;
+        ['e_n2b', 'f_n2b'].forEach(id => st(id, v));
+      });
+    })();
+
+    /* ── SIZE ── */
+    function setSize(w, h, btn) {
+      expW = w; expH = h;
+      document.querySelectorAll('.ps-btn').forEach(b => b.classList.remove('on')); btn.classList.add('on');
+      document.getElementById('cw').value = w; document.getElementById('ch').value = h;
+    }
+    document.getElementById('cw').addEventListener('input', function () { expW = parseInt(this.value) || expW; });
+    document.getElementById('ch').addEventListener('input', function () { expH = parseInt(this.value) || expH; });
+
+    /* ── FULLSCREEN ── */
+    function openFS() {
+      sync(); applyWp();
+      const fso = document.getElementById('fso'), btn = document.getElementById('fsoCl');
+      fso.classList.add('open'); btn.classList.add('open');
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (req) req.call(el).catch(() => { });
+      if (delayOn) triggerAnim();
+    }
+    function closeFS() {
+      document.getElementById('fso').classList.remove('open');
+      document.getElementById('fsoCl').classList.remove('open');
+      if (typeof closeCashApp === 'function') closeCashApp();
+      if (typeof closeTargetApp === 'function') closeTargetApp();
+      [document.exitFullscreen, document.webkitExitFullscreen, document.mozCancelFullScreen, document.msExitFullscreen].forEach(fn => { if (fn) fn.call(document).catch(() => { }); });
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFS(); });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if (!document.fullscreenElement && !document.webkitFullscreenElement) closeFS(); }));
+
+    /* Make close button appear on long-press / touch-hold */
+    let holdTimer;
+    document.getElementById('fso').addEventListener('touchstart', () => { holdTimer = setTimeout(() => { document.getElementById('fsoCl').style.opacity = '1'; }, 800); });
+    document.getElementById('fso').addEventListener('touchend', () => { clearTimeout(holdTimer); setTimeout(() => { document.getElementById('fsoCl').style.opacity = '0'; }, 2000); });
+
+    /* ── EXPORT IMAGE ── */
+    async function exportImg() {
+      const cw = parseInt(document.getElementById('cw').value) || expW;
+      const ch = parseInt(document.getElementById('ch').value) || expH;
+      expW = cw; expH = ch;
+      const spOv = document.getElementById('spOv'), spSub = document.getElementById('spSub');
+      spOv.classList.add('show');
+
+      await tick();
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = expW; canvas.height = expH;
+        const ctx = canvas.getContext('2d');
+
+        /* 1. WALLPAPER */
+        spSub.textContent = 'Loading wallpaper…'; await tick();
+        const hiResWp = curWp.replace(/w=\d+/, 'w=1600').replace(/q=\d+/, 'q=90');
+        let wpImg = null;
+        for (const src of [hiResWp, curWp]) {
+          try { wpImg = await loadImg(src); break; } catch (e) { }
+        }
+        if (wpImg) {
+          const sr = wpImg.width / wpImg.height, dr = expW / expH;
+          let sw = wpImg.width, sh = wpImg.height, sx = 0, sy = 0;
+          if (sr > dr) { sw = wpImg.height * dr; sx = (wpImg.width - sw) / 2; }
+          else { sh = wpImg.width / dr; sy = (wpImg.height - sh) / 2; }
+          ctx.drawImage(wpImg, sx, sy, sw, sh, 0, 0, expW, expH);
+        } else {
+          ctx.fillStyle = '#0d0d18'; ctx.fillRect(0, 0, expW, expH);
+        }
+
+        /* 2. GRADIENT OVERLAY */
+        const ovDefs = {
+          noir: [[0, 'rgba(0,0,0,.60)'], [.26, 'rgba(0,0,0,.04)'], [.52, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.72)']],
+          aurora: [[0, 'rgba(55,8,100,.58)'], [.38, 'rgba(8,28,68,.22)'], [.76, 'rgba(0,55,75,.28)'], [1, 'rgba(0,28,58,.72)']],
+          daylight: [[0, 'rgba(255,255,255,.16)'], [.32, 'rgba(255,255,255,.03)'], [.68, 'rgba(0,0,0,.03)'], [1, 'rgba(0,0,0,.32)']],
+          cyber: [[0, 'rgba(0,8,14,.78)'], [.38, 'rgba(0,4,8,.36)'], [.62, 'rgba(0,4,8,.36)'], [1, 'rgba(0,8,14,.88)']],
+          oneui: [[0, 'rgba(0,0,0,.18)'], [.24, 'rgba(0,0,0,0)'], [.56, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.54)']],
+        };
+        const grad = ctx.createLinearGradient(0, 0, 0, expH);
+        (ovDefs[curTheme] || ovDefs.noir).forEach(([s, c]) => grad.addColorStop(s, c));
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, expW, expH);
+
+        spSub.textContent = 'Drawing UI…'; await tick();
+
+        /* Scale factor: design base = 390px wide */
+        const S = expW / 390;
+        const p = n => Math.round(n * S); // scaled px
+
+        /* THEME CONFIGS */
+        const cfg = {
+          noir: { clockFont: `300 ${p(195)}px Georgia,serif`, clockColor: '#ffffff', dateFont: `italic 300 ${p(38)}px Georgia,serif`, dateColor: 'rgba(255,255,255,.65)', cardBg: 'rgba(3,3,5,.77)', cardBorder: 'rgba(255,255,255,.14)', keepBg: 'rgba(3,3,5,.70)', keepBorder: 'rgba(255,255,255,.10)', cardR: p(52), btnBg: 'rgba(255,255,255,.07)', btnColor: 'rgba(255,255,255,.9)', subColor: 'rgba(255,255,255,.97)', bodyColor: 'rgba(255,255,255,.62)', appColor: 'rgba(255,255,255,.44)', timeColor: 'rgba(255,255,255,.42)', sbColor: 'rgba(255,255,255,.95)' },
+          aurora: { clockFont: `100 ${p(200)}px Arial,sans-serif`, clockColor: '#eaf8ff', dateFont: `200 ${p(32)}px Arial,sans-serif`, dateColor: 'rgba(175,225,255,.72)', cardBg: 'rgba(18,4,58,.68)', cardBorder: 'rgba(135,96,255,.26)', keepBg: 'rgba(8,4,38,.68)', keepBorder: 'rgba(75,172,255,.18)', cardR: p(52), btnBg: 'rgba(90,148,255,.12)', btnColor: 'rgba(185,220,255,.88)', subColor: 'rgba(188,218,255,.98)', bodyColor: 'rgba(175,212,255,.60)', appColor: 'rgba(155,198,255,.52)', timeColor: 'rgba(155,198,255,.42)', sbColor: 'rgba(255,255,255,.95)' },
+          daylight: { clockFont: `200 ${p(200)}px Arial,sans-serif`, clockColor: '#ffffff', dateFont: `300 ${p(36)}px Arial,sans-serif`, dateColor: 'rgba(255,255,255,.88)', cardBg: 'rgba(255,255,255,.82)', cardBorder: 'rgba(255,255,255,.95)', keepBg: 'rgba(255,255,255,.74)', keepBorder: 'rgba(255,255,255,.88)', cardR: p(52), btnBg: 'rgba(0,0,0,.07)', btnColor: '#111', subColor: 'rgba(0,0,0,.88)', bodyColor: 'rgba(0,0,0,.55)', appColor: 'rgba(0,0,0,.44)', timeColor: 'rgba(0,0,0,.36)', sbColor: 'rgba(255,255,255,.95)' },
+          cyber: { clockFont: `400 ${p(160)}px monospace`, clockColor: '#00ffc8', dateFont: `400 ${p(28)}px monospace`, dateColor: 'rgba(0,255,200,.52)', cardBg: 'rgba(0,10,16,.86)', cardBorder: 'rgba(0,255,200,.26)', keepBg: 'rgba(0,6,12,.86)', keepBorder: 'rgba(255,75,175,.24)', cardR: p(24), btnBg: 'rgba(0,255,200,.07)', btnColor: '#00ffc8', subColor: '#00ffc8', bodyColor: 'rgba(0,255,200,.52)', appColor: 'rgba(0,255,200,.48)', timeColor: 'rgba(0,255,200,.38)', sbColor: '#00ffc8' },
+          oneui: { clockFont: `200 ${p(220)}px Arial,sans-serif`, clockColor: '#ffffff', dateFont: `400 ${p(42)}px Arial,sans-serif`, dateColor: 'rgba(255,255,255,.90)', cardBg: 'rgba(28,28,40,.88)', cardBorder: 'transparent', keepBg: 'rgba(24,24,36,.88)', keepBorder: 'transparent', cardR: p(68), btnBg: 'rgba(255,255,255,.10)', btnColor: 'rgba(255,255,255,.9)', subColor: 'rgba(255,255,255,.97)', bodyColor: 'rgba(255,255,255,.58)', appColor: 'rgba(255,255,255,.52)', timeColor: 'rgba(255,255,255,.42)', sbColor: 'rgba(255,255,255,.95)' },
+        };
+        const c = cfg[curTheme] || cfg.noir;
+
+        /* 3. STATUS BAR */
+        const sbTime = gv('sbt') || '10:31';
+        const batPct = Math.min(100, Math.max(0, parseInt(gv('bat')) || 40));
+        const sbY = p(50);
+
+        // time (left)
+        ctx.font = `500 ${p(28)}px Arial,sans-serif`;
+        ctx.fillStyle = c.sbColor; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(sbTime, p(22), sbY);
+
+        // camera offset: shift right icons left by camOff
+        const rightEdge = expW - p(22) - (camOff * S);
+
+        // battery
+        const bW = p(46), bH = p(22), bX = rightEdge - bW, bY = sbY - p(18);
+        ctx.strokeStyle = 'rgba(255,255,255,.82)'; ctx.lineWidth = p(3); ctx.lineJoin = 'round';
+        rrect(ctx, bX, bY, bW, bH, p(5)); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.fillRect(bX + bW + p(2), bY + p(6), p(4), bH - p(12));
+        const fillW = Math.max(2, (bW - p(6)) * (batPct / 100));
+        ctx.fillStyle = batPct > 20 ? '#fff' : '#ff4444';
+        rrect(ctx, bX + p(3), bY + p(3), fillW, bH - p(6), p(3)); ctx.fill();
+
+        // battery %
+        ctx.font = `400 ${p(23)}px Arial,sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.textAlign = 'right';
+        ctx.fillText(batPct + '%', bX - p(7), sbY);
+
+        // signal bars
+        const sigX = bX - p(23) - p(62);
+        for (let i = 0; i < 5; i++) {
+          const bh = p(22) * (i + 1) / 5, by = sbY - p(18) + p(22) - bh, bw = p(6), bxs = sigX + i * (bw + p(3));
+          ctx.fillStyle = `rgba(255,255,255,${[.9, .9, .9, .28, .28][i]})`;
+          rrect(ctx, bxs, by, bw, bh, p(1.5)); ctx.fill();
+        }
+
+        /* 4. CLOCK */
+        ctx.font = c.clockFont; ctx.fillStyle = c.clockColor; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        if (curTheme === 'cyber') { ctx.shadowColor = 'rgba(0,255,200,.7)'; ctx.shadowBlur = p(30); }
+        ctx.fillText(gv('lt') || '1:52', expW / 2, p(310));
+        ctx.shadowBlur = 0;
+
+        /* 5. DATE */
+        let dateStr = gv('ld') || 'Monday, April 7';
+        if (curTheme === 'aurora' || curTheme === 'cyber') dateStr = dateStr.toUpperCase();
+        ctx.font = c.dateFont; ctx.fillStyle = c.dateColor; ctx.textAlign = 'center';
+        ctx.fillText(dateStr, expW / 2, p(362));
+
+        /* 6. NOTIFICATION CARD */
+        spSub.textContent = 'Drawing notification…'; await tick();
+        const cX = p(26), cY = p(436), cW = expW - p(52), cHbase = p(185);
+
+        ctx.fillStyle = c.cardBg;
+        rrect(ctx, cX, cY, cW, cHbase, c.cardR); ctx.fill();
+        if (c.cardBorder !== 'transparent') {
+          ctx.strokeStyle = c.cardBorder; ctx.lineWidth = p(2);
+          rrect(ctx, cX, cY, cW, cHbase, c.cardR); ctx.stroke();
+        }
+
+        // icon
+        const icoSz = p(40), icoX = cX + p(26), icoY = cY + p(26);
+        if (logoSrc) {
+          try {
+            const lImg = await loadImg(logoSrc);
+            ctx.save(); rrect(ctx, icoX, icoY, icoSz, icoSz, p(10)); ctx.clip();
+            ctx.drawImage(lImg, icoX, icoY, icoSz, icoSz); ctx.restore();
+          } catch (e) { drawDefaultIcon(ctx, icoX, icoY, icoSz, p); }
+        } else { drawDefaultIcon(ctx, icoX, icoY, icoSz, p); }
+
+        // app name
+        ctx.font = `500 ${p(24)}px Arial,sans-serif`; ctx.fillStyle = c.appColor;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText((gv('an') || 'SHEIN').toUpperCase(), icoX + icoSz + p(14), icoY + icoSz * .72);
+
+        // time
+        ctx.font = `400 ${p(24)}px Arial,sans-serif`; ctx.fillStyle = c.timeColor; ctx.textAlign = 'right';
+        ctx.fillText(gv('nt') || 'now', cX + cW - p(26), icoY + icoSz * .72);
+
+        // subtitle
+        ctx.font = `500 ${p(34)}px Arial,sans-serif`; ctx.fillStyle = c.subColor; ctx.textAlign = 'left';
+        const maxTW = cW - p(52);
+        ctx.fillText(clamp(ctx, gv('ns') || '', maxTW), cX + p(26), icoY + icoSz + p(40));
+
+        // body (wrapped)
+        ctx.font = `300 ${p(30)}px Arial,sans-serif`; ctx.fillStyle = c.bodyColor;
+        wrapText(ctx, gv('nb') || '', cX + p(26), icoY + icoSz + p(86), maxTW, p(40));
+
+        /* 7. KEEP CARD */
+        if (keepOn) {
+          const kY = cY + cHbase + p(16), kH = p(150);
+          ctx.fillStyle = c.keepBg; rrect(ctx, cX, kY, cW, kH, c.cardR); ctx.fill();
+          if (c.keepBorder !== 'transparent') {
+            ctx.strokeStyle = c.keepBorder; ctx.lineWidth = p(2);
+            rrect(ctx, cX, kY, cW, kH, c.cardR); ctx.stroke();
+          }
+          const ka = gv('ka') || 'App';
+          const ktxt = `Keep receiving notifications from the ${ka} app?`;
+          ctx.font = `400 ${p(27)}px Arial,sans-serif`; ctx.fillStyle = c.bodyColor; ctx.textAlign = 'center';
+          const kLines = splitLines(ctx, ktxt, cW - p(52));
+          const kTextH = kLines.length * p(36);
+          const kTextStartY = kY + p(22);
+          kLines.forEach((ln, i) => ctx.fillText(ln, expW / 2, kTextStartY + i * p(36)));
+
+          // buttons
+          const btnY = kY + kH - p(54), btnW = (cW - p(64)) / 2, btn1X = cX + p(26), btn2X = btn1X + btnW + p(12);
+          [btn1X, btn2X].forEach((bx, bi) => {
+            ctx.fillStyle = c.btnBg; rrect(ctx, bx, btnY, btnW, p(46), c.cardR * .5); ctx.fill();
+            ctx.font = `500 ${p(27)}px Arial,sans-serif`; ctx.fillStyle = c.btnColor; ctx.textAlign = 'center';
+            ctx.fillText(bi === 0 ? 'Keep' : 'Manage...', bx + btnW / 2, btnY + p(31));
+          });
+        }
+
+        /* 8. HOME BAR */
+        const hW = p(120), hH = p(13), hX = (expW - hW) / 2, hY = expH - p(26);
+        ctx.fillStyle = 'rgba(255,255,255,.3)'; rrect(ctx, hX, hY, hW, hH, hH / 2); ctx.fill();
+
+        /* SAVE */
+        spSub.textContent = 'Saving…'; await tick();
+        const link = document.createElement('a');
+        link.download = `lockscreen-${curTheme}-${expW}x${expH}.png`;
+        link.href = canvas.toDataURL('image/png', 1.0);
+        link.click();
+
+      } catch (err) {
+        console.error(err); alert('Export error: ' + err.message);
+      } finally {
+        spOv.classList.remove('show');
+      }
+    }
+
+    /* ── HELPERS ── */
+    function tick() { return new Promise(r => setTimeout(r, 40)); }
+
+    function loadImg(src) {
+      return new Promise((res, rej) => {
+        const img = new Image(); img.crossOrigin = 'anonymous';
+        img.onload = () => res(img);
+        img.onerror = () => rej(new Error('Failed: ' + src));
+        img.src = src + (src.includes('?') ? '&' : '?') + '_t=' + Date.now();
+      });
+    }
+
+    function rrect(ctx, x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawDefaultIcon(ctx, x, y, sz, p) {
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; rrect(ctx, x, y, sz, sz, sz * .22); ctx.fill();
+      const s = sz * .58, cx = x + sz / 2, cy = y + sz * .54;
+      ctx.fillStyle = 'rgba(255,255,255,.72)';
+      // draw a simple bell shape manually
+      ctx.beginPath();
+      ctx.arc(cx, cy - s * .3, s * .35, Math.PI, 0);
+      ctx.lineTo(cx + s * .35, cy + s * .2);
+      ctx.quadraticCurveTo(cx + s * .45, cy + s * .35, cx + s * .2, cy + s * .35);
+      ctx.lineTo(cx - s * .2, cy + s * .35);
+      ctx.quadraticCurveTo(cx - s * .45, cy + s * .35, cx - s * .35, cy + s * .2);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy + s * .42, s * .14, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function clamp(ctx, txt, maxW) {
+      if (!txt) return txt;
+      if (ctx.measureText(txt).width <= maxW) return txt;
+      while (txt.length && ctx.measureText(txt + '…').width > maxW) txt = txt.slice(0, -1);
+      return txt + '…';
+    }
+
+    function splitLines(ctx, txt, maxW) {
+      const words = txt.split(' '); const lines = []; let cur = '';
+      for (const w of words) {
+        const test = cur + (cur ? ' ' : '') + w;
+        if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+        else cur = test;
+      }
+      if (cur) lines.push(cur); return lines;
+    }
+
+    function wrapText(ctx, txt, x, y, maxW, lineH) {
+      splitLines(ctx, txt, maxW).forEach((ln, i) => ctx.fillText(ln, x, y + i * lineH));
+    }
+
+    /* ── INIT ── */
+    applyWp(); sync(); tickClock(); updateCamOff(75); updateSbNudge(2);
+
+    // ==========================================
+    // CASH APP MOCK LOGIC
+    // ==========================================
+    let currentAmount = "0";
+    let balTimer = null; // Global timer for balance animation
+    function appendNum(num) {
+        if (currentAmount === "0") {
+            if (num === ".") currentAmount = "0.";
+            else currentAmount = num;
+        } else {
+            if (num === "." && currentAmount.includes(".")) return;
+            if (currentAmount.includes(".")) {
+                let parts = currentAmount.split(".");
+                if (parts[1].length >= 2) return;
+            }
+            if (currentAmount.replace('.','').length >= 7) return;
+            currentAmount += num;
+        }
+        updateDisplay();
+    }
+
+    function backspace() {
+        if (currentAmount.length <= 1) currentAmount = "0";
+        else currentAmount = currentAmount.slice(0, -1);
+        updateDisplay();
+    }
+
+    function updateDisplay() {
+        let displayStr = formatAmount(currentAmount);
+        let el = document.getElementById('pay-amount');
+        if(el) {
+            el.textContent = displayStr;
+            if (displayStr.length > 5) {
+                el.classList.remove('text-[88px]');
+                el.classList.add('text-[64px]');
+            } else {
+                el.classList.remove('text-[64px]');
+                el.classList.add('text-[88px]');
+            }
+        }
+    }
+
+    function formatAmount(val) {
+        if(val === "0" || val === "0.") return "$" + val;
+        let parts = val.split(".");
+        let num = parseInt(parts[0]).toLocaleString();
+        if(parts.length > 1) return "$" + num + "." + parts[1];
+        if(val.endsWith(".")) return "$" + num + ".";
+        return "$" + num;
+    }
+
+    function switchTab(tab) {
+        const bv = document.getElementById('bank-view');
+        const pv = document.getElementById('pay-view');
+        const sb = document.getElementById('f_sbr');
+        const sbt = document.getElementById('f_sbt');
+        
+        if(!bv || !pv) return;
+
+        bv.classList.add('hidden');
+        bv.classList.remove('flex');
+        pv.classList.add('hidden');
+        pv.classList.remove('flex');
+        
+        document.querySelectorAll('.nav-icon').forEach(el => {
+            el.classList.remove('text-black', 'text-[#00D632]');
+            el.classList.add('text-[#A0A0A0]');
+        });
+
+        if (tab === 'bank') {
+            bv.classList.remove('hidden');
+            bv.classList.add('flex');
+            document.getElementById('nav-bank').classList.add('text-black');
+            document.getElementById('nav-bank').classList.remove('text-[#A0A0A0]');
+            if(sb) { sb.style.color = 'black'; sb.style.textShadow = 'none'; } // Dynamic status bar color
+            if(sbt) { sbt.style.color = 'black'; sbt.style.textShadow = 'none'; }
+        } else if (tab === 'pay') {
+            pv.classList.remove('hidden');
+            pv.classList.add('flex');
+            document.getElementById('nav-pay').classList.add('text-[#00D632]');
+            document.getElementById('nav-pay').classList.remove('text-[#A0A0A0]');
+            if(sb) { sb.style.color = 'white'; sb.style.textShadow = ''; }
+            if(sbt) { sbt.style.color = 'white'; sbt.style.textShadow = ''; }
+        } else {
+            bv.classList.remove('hidden');
+            bv.classList.add('flex');
+            const navBtn = document.getElementById('nav-' + tab);
+            if(navBtn) {
+               navBtn.classList.add('text-black');
+               navBtn.classList.remove('text-[#A0A0A0]');
+            }
+            if(sb) { sb.style.color = 'black'; sb.style.textShadow = 'none'; }
+            if(sbt) { sbt.style.color = 'black'; sbt.style.textShadow = 'none'; }
+        }
+    }
+
+    function closeCashApp() {
+        if (balTimer) clearTimeout(balTimer);
+        const cam = document.getElementById('cashapp-mock');
+        if(cam) {
+            cam.classList.remove('translate-y-0', 'pointer-events-auto');
+            cam.classList.add('translate-y-full', 'pointer-events-none');
+            const sb = document.getElementById('f_sbr');
+            const sbt = document.getElementById('f_sbt');
+            if(sb) { sb.style.color = ''; sb.style.textShadow = ''; } // Reset to lock screen
+            if(sbt) { sbt.style.color = ''; sbt.style.textShadow = ''; }
+        }
+    }
+
+    // Bind mock trigger to all notification cards natively
+    document.addEventListener('click', function(e) {
+      if(e.target.closest('.nc')) {
+         const an = document.getElementById('an').value.trim().toUpperCase();
+         if(an === 'CASH APP') {
+            const cam = document.getElementById('cashapp-mock');
+            if(cam) {
+                // Launch animation
+                setTimeout(() => {
+                    cam.style.visibility = 'visible';
+                    cam.classList.remove('translate-y-full', 'hidden');
+                    cam.classList.add('flex', 'translate-y-0', 'pointer-events-auto');
+                    
+                    // PARSING LOGIC FOR "REWARD" ANIMATION
+                    const fullBalStr = document.getElementById('input-cashapp-bal') ? document.getElementById('input-cashapp-bal').value : '$538.00';
+                    
+                    // Clean numeric value for calculation
+                    const numericVal = parseFloat(fullBalStr.replace(/[^0-9.]/g, ''));
+                    
+                    // Show only the "tens and ones" first (e.g., $538.50 -> $38.50)
+                    // We keep the decimals if present and fix floating point precision
+                    const initialVal = numericVal % 100;
+                    const initialBalStr = formatAmount(initialVal.toFixed(2));
+                    
+                    const mainBalEl = document.getElementById('cashapp-main-bal');
+                    const navBalEl = document.getElementById('cashapp-nav-bal');
+                    
+                    mainBalEl.textContent = initialBalStr;
+                    navBalEl.textContent = initialBalStr;
+                    
+                    // Wait 1s then "add" the hundreds/thousands
+                    balTimer = setTimeout(() => {
+                        mainBalEl.textContent = fullBalStr;
+                        navBalEl.textContent = fullBalStr;
+                        
+                        // Add a visual "pop" effect
+                        mainBalEl.classList.remove('bal-pop');
+                        void mainBalEl.offsetWidth; // trigger reflow
+                        mainBalEl.classList.add('bal-pop');
+                    }, 1000);
+                    
+                    // Randomize Bitcoin!
+                    const randomBtc = (Math.random() * 0.49 + 0.01).toFixed(2);
+                    document.getElementById('cashapp-btc-bal').textContent = '$' + randomBtc;
+                    
+                    switchTab('bank');
+                }, 50);
+            }
+         } else if(an === 'TARGET') {
+            const tam = document.getElementById('target-mock');
+            const targetContainer = e.target.closest('.pscr') || e.target.closest('.fso');
+            if(tam && targetContainer) {
+                targetContainer.appendChild(tam);
+                setTimeout(() => {
+                    tam.style.visibility = 'visible';
+                    tam.classList.remove('translate-y-full', 'hidden');
+                    tam.classList.add('flex', 'translate-y-0', 'pointer-events-auto');
+                    
+                    const msgInput = document.getElementById('nb');
+                    let targetBalStr = '$500.00';
+                    if (msgInput) {
+                        const match = msgInput.value.match(/\$([0-9,.]+)/);
+                        if (match) targetBalStr = '$' + match[1];
+                    }
+                    
+                    const targetIframe = document.getElementById('target-iframe');
+                    targetIframe.src = 'target.html?amount=' + encodeURIComponent(targetBalStr);
+                    
+                    if (targetContainer.classList.contains('pscr')) {
+                        const esb = document.getElementById('e_sbr');
+                        const esbt = document.getElementById('e_sbt');
+                        if(esb) { esb.style.color = 'black'; esb.style.textShadow = 'none'; }
+                        if(esbt) { esbt.style.color = 'black'; esbt.style.textShadow = 'none'; }
+                    } else {
+                        const sb = document.getElementById('f_sbr');
+                        const sbt = document.getElementById('f_sbt');
+                        if(sb) { sb.style.color = 'black'; sb.style.textShadow = 'none'; }
+                        if(sbt) { sbt.style.color = 'black'; sbt.style.textShadow = 'none'; }
+                    }
+                }, 50);
+            }
+         }
+      }
+    });
+
+    function closeTargetApp() {
+        const tam = document.getElementById('target-mock');
+        if(tam) {
+            tam.classList.remove('translate-y-0', 'pointer-events-auto');
+            tam.classList.add('translate-y-full', 'pointer-events-none');
+            const targetIframe = document.getElementById('target-iframe');
+            if (targetIframe) targetIframe.src = '';
+            
+            const sb = document.getElementById('f_sbr');
+            const sbt = document.getElementById('f_sbt');
+            if(sb) { sb.style.color = ''; sb.style.textShadow = ''; }
+            if(sbt) { sbt.style.color = ''; sbt.style.textShadow = ''; }
+            
+            const esb = document.getElementById('e_sbr');
+            const esbt = document.getElementById('e_sbt');
+            if(esb) { esb.style.color = ''; esb.style.textShadow = ''; }
+            if(esbt) { esbt.style.color = ''; esbt.style.textShadow = ''; }
+        }
+    }
+
+    function randomizeMockData() {
+        const appName = (document.getElementById('an').value || '').trim().toUpperCase();
+        const btn = document.getElementById('btn-rand-mock');
+        if (btn) {
+            btn.style.opacity = '0.5';
+            setTimeout(() => { btn.style.opacity = '1'; }, 200);
+        }
+        
+        if (appName === 'CASH APP') {
+            const inputBal = document.getElementById('input-cashapp-bal');
+            if (inputBal) {
+                const randomBal = '$' + (Math.random() * (576.99 - 525.00) + 525.00).toFixed(2);
+                inputBal.value = randomBal;
+            }
+        } else if (appName === 'TARGET') {
+            const greetings = ["Great news!", "Good news!", "Reward Alert!", "Excellent news!", "Congratulations!"];
+            const amounts = ["500.00", "750.00"];
+            const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
+            const randomAmount = amounts[Math.floor(Math.random() * amounts.length)];
+            const msg = `${randomGreeting} You just received a $${randomAmount} Target Reward.`;
+            
+            const bodyInput = document.getElementById('nb');
+            if (bodyInput) {
+                bodyInput.value = msg;
+                bodyInput.dispatchEvent(new Event('input'));
+            }
+        }
+    }
+
+    setTimeout(() => {
+        if(window.lucide) {
+            lucide.createIcons();
+        }
+        
+        const inputBal = document.getElementById('input-cashapp-bal');
+        if(inputBal) {
+            const randomBal = '$' + (Math.random() * (576.99 - 525.00) + 525.00).toFixed(2);
+            inputBal.value = randomBal;
+        }
+        
+        // Wait, add script tag to head dynamically if it fails replacing in start chunk
+        if(!document.querySelector('script[src*="tailwindcss"]')) {
+            const twSettings = document.createElement('script');
+            twSettings.innerHTML = 'tailwind = { corePlugins: { preflight: false } }';
+            document.head.appendChild(twSettings);
+            
+            const twSrc = document.createElement('script');
+            twSrc.src = 'https://cdn.tailwindcss.com';
+            document.head.appendChild(twSrc);
+            
+            const lcSrc = document.createElement('script');
+            lcSrc.src = 'https://unpkg.com/lucide@latest';
+            lcSrc.onload = () => lucide.createIcons();
+            document.head.appendChild(lcSrc);
+        }
+    }, 100);
+  </script>
+</body>
+
+</html>
